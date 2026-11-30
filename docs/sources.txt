@@ -185,3 +185,19 @@ Field guide: common scams in India 2026
 https://www.scanmyshadow.com/blog/2026/09/common-scams-india-2026-field-guide.html
 https://sathikbasha.com/blog/new-scams-in-india-2026-how-to-stay-safe
 https://www.hirobin.ai/blog/scam-calls-india-guide
+
+--- v0.2: SCREENSHOTS, LINK CHECKS, STATS (checked 30 Nov 2026) ---
+Groq vision models (image input, JSON mode with images, limits)
+https://console.groq.com/docs/vision
+RDAP: registration data over HTTPS (replacement for WHOIS); rdap.org redirects to the right registry
+https://rdap.org/
+https://www.rfc-editor.org/rfc/rfc9083
+https://www.openprovider.com/blog/what-is-rdap
+https://domaindetails.com/kb/technical-guides/rdap-explained
+Web Share Target API (POST with files, handled in a service worker)
+https://developer.chrome.com/docs/capabilities/web-apis/web-share-target
+https://developer.mozilla.org/en-US/docs/Web/Manifest/share_target
+Neon: free serverless PostgreSQL (for DATABASE_URL)
+https://neon.com/pricing
+SQLAlchemy 2.0 and psycopg 3
+https://docs.sqlalchemy.org/en/20/dialects/postgresql.html#module-sqlalchemy.dialects.postgresql.psycopg

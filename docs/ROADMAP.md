@@ -6,12 +6,13 @@ and know what to do next.
 
 Constraints: free for users, cheap to run, no message storage by default.
 
-## Done (v0.1)
+## Done
 
 - Rule engine (en / hi / Hinglish) and offline link checks
 - Optional LLM explanation (Groq free tier or Claude), masked input, can only make the verdict stricter
 - Telegram bot, FastAPI `/check`
 - Deployed on Render (webhook mode), CI on GitHub Actions
+- v0.2: screenshots, domain age and short links, stats and feedback, Telegram photos and voice notes
 
 ## Phase 1: usable by normal people
 
@@ -19,30 +20,36 @@ Constraints: free for users, cheap to run, no message storage by default.
 - [x] Voice input: record a question or read the message out loud (Groq Whisper)
 - [x] Spoken answers (browser text-to-speech), replay button
 - [x] Appears in the Android share menu, so text can be shared straight from WhatsApp
-- [ ] Screenshot input (share an image, text is read from it)
+- [x] Screenshot input: upload or share an image, text is read with a vision model
 - [x] "What to do now" actions: call 1930, cybercrime.gov.in, Chakshu, copy a ready-made complaint
-- [ ] Landing section and privacy notice
+- [x] Landing section, FAQ and privacy notice
 - [x] Basic rate limiting
 - [x] Scam guide: 17 common scam types (en/hi) with warning signs and what to do, golden rules, FAQ
 - [x] Next steps that match the risk (money, OTP/PIN, Aadhaar/PAN, app install)
 
 ## Phase 2: smarter checks
 
-- [ ] Domain age (WHOIS/RDAP), follow short links, Safe Browsing lookup
-- [ ] Voice notes shared from WhatsApp
+- [x] Domain age (RDAP) and short-link expansion
+- [ ] Google Safe Browsing / PhishTank lookup (needs an API key)
+- [x] Voice notes and photos in the Telegram bot
+- [ ] Voice notes shared from WhatsApp into the web app (share target for audio)
 - [ ] More languages: Marathi, Bengali, Tamil, Telugu, Gujarati
 - [ ] Phone number reputation from user reports
 
 ## Phase 3: community
 
-- [ ] Anonymous scam reports in PostgreSQL (opt-in)
-- [ ] Public "scam alerts" page with weekly trends
+- [x] Anonymous stats in SQLite / PostgreSQL (verdict and rule ids only, no message text)
+- [ ] Opt-in: let users donate the message text to build a labelled dataset
+- [x] Public stats page (`/stats`): checks per day, verdicts, top scam types
+- [ ] Weekly "scam alerts" written from the trends
 - [ ] Family mode: set it up for parents, send alerts about trending scams
-- [ ] 👍 / 👎 feedback on each answer
+- [x] 👍 / 👎 feedback on each answer
 
 ## Phase 4: production
 
+- [ ] Hosted PostgreSQL (Neon free tier) so stats survive restarts
 - [ ] Labelled dataset of real messages; compare rules, LLM and a small trained classifier
+      (needs ~200+ real messages first: scikit-learn TF-IDF baseline, then IndicBERT / MuRIL)
 - [ ] Admin dashboard (checks per day, false alarms, top scam types)
 - [ ] Error monitoring, always-on hosting
 - [ ] Privacy policy, automatic data deletion (DPDP Act)

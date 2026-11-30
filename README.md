@@ -3,9 +3,10 @@
 [![CI](https://github.com/megh-prg/kavachh/actions/workflows/ci.yml/badge.svg)](https://github.com/megh-prg/kavachh/actions/workflows/ci.yml)
 
 **Is this message a scam?** Kavach checks a suspicious message and explains why, in Hindi or English.
-You can type it, paste it, share it from WhatsApp, or just say it out loud, and the answer is read back to you.
+You can type it, paste it, upload a screenshot, share it from WhatsApp, or just say it out loud, and the
+answer is read back to you.
 
-**Live:** [kavach-ofnj.onrender.com](https://kavach-ofnj.onrender.com) · **Telegram:** [@kavacchh_bot](https://t.me/kavacchh_bot) · **Scam guide:** [/guide](https://kavach-ofnj.onrender.com/guide)
+**Live:** [kavach-ofnj.onrender.com](https://kavach-ofnj.onrender.com) · **Telegram:** [@kavacchh_bot](https://t.me/kavacchh_bot) · **Scam guide:** [/guide](https://kavach-ofnj.onrender.com/guide) · **Stats:** [/stats](https://kavach-ofnj.onrender.com/stats)
 
 > Hosted on a free tier, so the first request after a quiet period can take up to a minute.
 
@@ -19,30 +20,40 @@ Kavach is built for the people most often targeted: parents, grandparents and fi
 ## Features
 
 - **Voice-first:** tap the mic and read the message out loud; the verdict is spoken back in Hindi or English
-- **Works from WhatsApp:** install the web app on Android and it appears in the share menu
+- **Screenshots:** upload or share a screenshot; the text is read with a vision model and checked
+- **Works from WhatsApp:** install the web app on Android and it appears in the share menu (text or images)
 - **Clear verdict:** `SCAM`, `SUSPICIOUS` or `NO_RED_FLAGS` (never "safe"), with reasons in plain words
 - **Next steps that fit the situation:** call 1930 if money is involved, block your card if an OTP was shared,
   lock Aadhaar biometrics if Aadhaar/PAN was shared, plus links to cybercrime.gov.in and Chakshu
+- **Live link checks:** flags websites registered in the last few weeks and follows short links
+  (bit.ly, tinyurl) to check where they really go
 - **Scam guide:** 17 common scams in India with warning signs and what to do
-- **Telegram bot** and a JSON API
+- **👍 / 👎 feedback and a public stats page:** counts only, no message text is stored
+- **Telegram bot** (text, forwarded messages, photos, voice notes) and a JSON API
 
 ## How it works
 
 ```
-message ──► rules (en / hi / Hinglish) + link checks ──► score ──► verdict
-                                                           │
-                         masked text + red flags ──► LLM (optional) ──► explanation
+voice ──► Whisper ─┐
+screenshot ──► vision model ─┤
+text / share ────────────────┴─► rules + link checks (offline + domain age) ──► score ──► verdict
+                                                                                  │
+                                     masked text + red flags ──► LLM (optional) ──► explanation
 ```
 
-1. **Rules first.** 36 pattern rules and offline link checks (lookalike bank domains, fake `.gov` sites,
-   `.apk` files, raw IPs, URL shorteners) score the message. Some, like asking for an OTP, mark it as a
-   scam on their own.
-2. **LLM second.** If configured, an LLM (Groq free tier or Claude) gets the message with phone, Aadhaar,
+1. **Everything becomes text.** Voice goes through Whisper, screenshots through a vision model.
+   After that every input takes the same path.
+2. **Rules first.** 36 pattern rules and link checks (lookalike bank domains, fake `.gov` sites, `.apk`
+   files, raw IPs, brand-new domains via RDAP, where a short link really goes) score the message. Some,
+   like asking for an OTP, mark it as a scam on their own.
+3. **LLM second.** If configured, an LLM (Groq free tier or Claude) gets the message with phone, Aadhaar,
    card numbers and emails masked, plus the red flags found, and writes a short explanation. It can make
    the verdict stricter, never more lenient.
-3. **Fails safe.** If the LLM is down or not configured, the rule-based answer is returned.
+4. **Fails safe.** If the LLM, the vision model or a link lookup is down, the rule-based answer is
+   returned.
 
-Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+Walkthrough with a real example: [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md) ·
+Reference: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ## Scams covered
 
@@ -54,8 +65,9 @@ refunds · lottery / KBC · remote-access apps · malicious `.apk` files
 
 ## Tech stack
 
-Python 3.12 · FastAPI · Pydantic · python-telegram-bot · Groq (LLM + Whisper speech-to-text) ·
-optional Anthropic Claude · vanilla JS PWA · pytest · ruff · GitHub Actions · Docker · Render
+Python 3.12 · FastAPI · Pydantic · SQLAlchemy (SQLite / PostgreSQL) · httpx · python-telegram-bot ·
+Groq (LLM, Whisper speech-to-text, vision) · optional Anthropic Claude · RDAP · vanilla JS PWA with a
+service worker · pytest · ruff · GitHub Actions · Docker · Render
 
 ## Run locally
 
@@ -68,7 +80,9 @@ uvicorn kavach.api:app --reload # web app at http://127.0.0.1:8000, API docs at 
 python -m kavach.bot            # or: Telegram bot with long polling
 ```
 
-Without `GROQ_API_KEY` everything still works, using rules only (no voice input, no LLM explanation).
+Without `GROQ_API_KEY` everything still works, using rules only (no voice, no screenshots, no LLM
+explanation). Set `DATABASE_URL=sqlite:///kavach.db` to try stats and feedback locally. All settings
+are listed in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#configuration).
 
 ## Tests
 
@@ -84,17 +98,21 @@ for now; collecting real messages is the next step for an honest accuracy number
 ## Deploy
 
 `render.yaml` deploys the API on Render's free tier. Set `TELEGRAM_BOT_TOKEN` and `GROQ_API_KEY`; on startup
-the app registers a Telegram webhook at `/telegram`. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+the app registers a Telegram webhook at `/telegram`. For stats that survive restarts, create a free
+PostgreSQL database (for example on Neon) and set `DATABASE_URL`. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#deployment).
 
 ## Privacy
 
-Messages are not stored. Logs contain only the verdict, score and which rules fired. Personal numbers are
-masked before anything reaches the LLM.
+Messages are not stored. Logs and stats contain only the verdict, score, which rules fired and the scam type,
+never the text, links, phone numbers or IP addresses. Personal numbers are masked before anything reaches
+the LLM. Screenshots are sent to the vision model to be read (they can't be masked before that) and are
+not stored.
 
 ## Roadmap
 
-Screenshot input, domain-age and redirect checks, more Indian languages, anonymous scam-trend stats and
-user feedback. Full list: [docs/ROADMAP.md](docs/ROADMAP.md) · Sources: [docs/sources.txt](docs/sources.txt)
+Next: a real labelled dataset and a trained classifier compared against the rules and the LLM, more Indian
+languages, Safe Browsing lookups, weekly scam alerts. Full list: [docs/ROADMAP.md](docs/ROADMAP.md) ·
+Sources: [docs/sources.txt](docs/sources.txt)
 
 ---
 
