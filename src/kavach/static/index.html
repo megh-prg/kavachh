@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kavach – Is this a scam?</title>
+  <meta name="description" content="Check if a message is a scam. Hindi and English, with spoken answers.">
+  <meta name="theme-color" content="#0f6e56">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/static/icon-192.png">
+  <link rel="apple-touch-icon" href="/static/icon-192.png">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="/static/icon-192.png" alt="" width="40" height="40">
+      <div>
+        <h1>Kavach</h1>
+        <p class="tagline" data-i18n="tagline"></p>
+      </div>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="hi">हिंदी</button>
+      <button type="button" data-lang="en">English</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="ask">
+      <button type="button" id="mic" class="mic" aria-live="polite">
+        <span class="mic-icon" aria-hidden="true">🎤</span>
+        <span id="mic-label" data-i18n="micIdle"></span>
+      </button>
+      <p class="hint" data-i18n="micHint"></p>
+
+      <div class="or"><span data-i18n="or"></span></div>
+
+      <label for="text" class="label" data-i18n="pasteLabel"></label>
+      <textarea id="text" rows="5" maxlength="4000"></textarea>
+      <button type="button" id="check" class="primary" data-i18n="checkBtn"></button>
+      <p id="error" class="error" role="alert" hidden></p>
+    </section>
+
+    <section id="result" class="result" hidden aria-live="polite">
+      <h2 id="verdict"></h2>
+      <p id="scam-type" class="scam-type"></p>
+      <h3 data-i18n="why"></h3>
+      <ul id="reasons"></ul>
+      <h3 data-i18n="whatToDo"></h3>
+      <ul id="advice" class="advice"></ul>
+      <button type="button" id="listen" class="secondary">🔊 <span data-i18n="listen"></span></button>
+
+      <div id="report" class="report" hidden>
+        <h3 data-i18n="lostMoney"></h3>
+        <a class="action call" href="tel:1930">📞 <span data-i18n="call1930"></span></a>
+        <a class="action" href="https://cybercrime.gov.in" target="_blank" rel="noopener">🌐 <span data-i18n="reportOnline"></span></a>
+        <a class="action" href="https://sancharsaathi.gov.in" target="_blank" rel="noopener">📵 <span data-i18n="reportChakshu"></span></a>
+        <button type="button" id="copy" class="action">📋 <span data-i18n="copyComplaint"></span></button>
+      </div>
+    </section>
+
+    <section class="install" id="install" hidden>
+      <p data-i18n="installText"></p>
+      <button type="button" id="install-btn" class="secondary" data-i18n="installBtn"></button>
+    </section>
+
+    <section class="how">
+      <h3 data-i18n="howTitle"></h3>
+      <ol>
+        <li data-i18n="how1"></li>
+        <li data-i18n="how2"></li>
+        <li data-i18n="how3"></li>
+      </ol>
+    </section>
+  </main>
+
+  <footer>
+    <p data-i18n="privacy"></p>
+    <p data-i18n="disclaimer"></p>
+    <p><a href="https://github.com/megh-prg/kavachh" target="_blank" rel="noopener">GitHub</a> · <a href="/docs">API</a></p>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

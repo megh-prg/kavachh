@@ -13,14 +13,17 @@ import re
 from contextlib import asynccontextmanager
 from functools import lru_cache
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field
 
 from . import __version__
 from .checker import Checker
 from .config import load_settings
 from .models import CheckResult, Lang
+from .ratelimit import RateLimiter, limit
 from .replies import format_reply
+from .speech import MAX_AUDIO_BYTES, Transcriber, TranscriptionError
+from .web import router as web_router
 
 log = logging.getLogger("kavach.api")
 
@@ -28,6 +31,18 @@ log = logging.getLogger("kavach.api")
 @lru_cache
 def get_checker() -> Checker:
     return Checker.from_settings()
+
+
+@lru_cache
+def get_transcriber() -> Transcriber | None:
+    settings = load_settings()
+    if not settings.groq_api_key:
+        return None
+    return Transcriber(settings.groq_api_key, settings.whisper_model)
+
+
+check_limiter = RateLimiter(limit=30, window_seconds=60)
+transcribe_limiter = RateLimiter(limit=10, window_seconds=60)
 
 
 _SECRET_OK = re.compile(r"[A-Za-z0-9_-]{1,256}")
@@ -92,6 +107,7 @@ async def _start_telegram(app: FastAPI, settings) -> None:
 
 
 app = FastAPI(title="Kavach", version=__version__, description="Is this message a scam?", lifespan=lifespan)
+app.include_router(web_router)
 
 
 class CheckRequest(BaseModel):
@@ -114,7 +130,7 @@ def health(request: Request) -> dict[str, str]:
     }
 
 
-@app.post("/check", response_model=CheckResponse)
+@app.post("/check", response_model=CheckResponse, dependencies=[Depends(limit(check_limiter))])
 def check(req: CheckRequest, checker: Checker = Depends(get_checker)) -> CheckResponse:
     result = checker.check(req.text, req.lang)
     return CheckResponse(
@@ -122,6 +138,26 @@ def check(req: CheckRequest, checker: Checker = Depends(get_checker)) -> CheckRe
         verdict_label=result.verdict.label,
         reply_text=format_reply(result),
     )
+
+
+class TranscribeResponse(BaseModel):
+    text: str
+
+
+@app.post("/transcribe", response_model=TranscribeResponse, dependencies=[Depends(limit(transcribe_limiter))])
+def transcribe(
+    audio: UploadFile = File(...),
+    lang: Lang | None = Form(default=None),
+    transcriber: Transcriber | None = Depends(get_transcriber),
+) -> TranscribeResponse:
+    if transcriber is None:
+        raise HTTPException(status_code=503, detail="Voice input is not configured on this server.")
+    data = audio.file.read(MAX_AUDIO_BYTES + 1)
+    try:
+        text = transcriber.transcribe(data, audio.filename or "audio.webm", lang)
+    except TranscriptionError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+    return TranscribeResponse(text=text)
 
 
 @app.post("/telegram", include_in_schema=False)

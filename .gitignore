@@ -20,3 +20,4 @@ Thumbs.db
 
 # Private notes (not uploaded)
 notes/
+.claude/

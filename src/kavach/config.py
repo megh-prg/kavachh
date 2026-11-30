@@ -25,6 +25,7 @@ class Settings:
     ai_timeout_seconds: float
     scam_threshold: int
     suspicious_threshold: int
+    whisper_model: str = "whisper-large-v3-turbo"
     public_url: str | None = None
     webhook_secret: str | None = None
 
@@ -65,6 +66,7 @@ def load_settings() -> Settings:
         ai_provider=_pick_provider(groq_key, anthropic_key),
         groq_api_key=groq_key,
         groq_model=os.getenv("KAVACH_GROQ_MODEL", "openai/gpt-oss-120b"),
+        whisper_model=os.getenv("KAVACH_WHISPER_MODEL", "whisper-large-v3-turbo"),
         anthropic_api_key=anthropic_key,
         claude_model=os.getenv("KAVACH_CLAUDE_MODEL", "claude-opus-5-5"),
         claude_effort=os.getenv("KAVACH_CLAUDE_EFFORT", "low"),

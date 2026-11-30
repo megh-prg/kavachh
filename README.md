@@ -5,7 +5,16 @@ It is aimed at the kind of messages that reach people in India over SMS and What
 fake KYC and electricity-bill messages, "digital arrest" calls, UPI collect/QR tricks,
 parcel and customs scams, task jobs and investment groups.
 
-Right now it runs as a Telegram bot and a small HTTP API.
+It runs as a mobile web app you can install on your phone, a Telegram bot, and an HTTP API.
+
+Live: https://kavach-ofnj.onrender.com · Telegram: [@kavacchh_bot](https://t.me/kavacchh_bot)
+
+## Web app
+
+- Speak the message (or describe it) instead of typing; it is transcribed with Whisper
+- The answer is read out loud in Hindi or English
+- Install it on Android and it shows up in the share menu: long-press a WhatsApp message → Share → Kavach
+- Buttons to call 1930, report on cybercrime.gov.in / Chakshu, and copy a ready-made complaint
 
 ## Example
 
@@ -98,9 +107,7 @@ Messages are not stored. Logs only contain the verdict, the score and which rule
 
 ## Status
 
-Early version. Planned next: an installable web app that shows up in the Android share
-menu (so you can share a message straight from WhatsApp), spoken answers, screenshot input,
-and a dataset of real messages for proper evaluation.
+Early version. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Sources
 

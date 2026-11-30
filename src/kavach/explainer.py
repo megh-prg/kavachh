@@ -31,11 +31,13 @@ Decide:
 "NO_RED_FLAGS" only if you see nothing worrying. When unsure, choose the more \
 cautious option.
 - scam_type: a short name such as "electricity bill scam", "digital arrest", \
-"fake KYC", "task job scam", "investment scam", or null if none.
+"fake KYC", "task job scam", "investment scam", written in the reply language, \
+or null if none.
 - reasons: 2 to 4 very short, plain-language reasons a non-technical person \
 understands. No jargon.
 - advice: 1 to 3 short, concrete next steps (e.g. "Do not call this number", \
-"Check your bill only on the official app").
+"Check your bill only on the official app"). Don't repeat "never share your \
+OTP/PIN" or "call 1930"; the app always adds those.
 
 Language: "hi" means simple everyday Hindi in Devanagari script. "en" means \
 simple English. Keep every line under 20 words."""
