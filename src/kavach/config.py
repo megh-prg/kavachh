@@ -1,0 +1,66 @@
+"""Settings from environment variables / .env."""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from typing import Literal
+
+from dotenv import load_dotenv
+
+load_dotenv()
+
+Provider = Literal["none", "groq", "claude"]
+
+
+@dataclass(frozen=True)
+class Settings:
+    telegram_bot_token: str | None
+    ai_provider: Provider
+    groq_api_key: str | None
+    groq_model: str
+    anthropic_api_key: str | None
+    claude_model: str
+    claude_effort: str
+    ai_timeout_seconds: float
+    scam_threshold: int
+    suspicious_threshold: int
+
+    @property
+    def ai_enabled(self) -> bool:
+        return self.ai_provider != "none"
+
+
+def _pick_provider(groq_key: str | None, anthropic_key: str | None) -> Provider:
+    """KAVACH_AI_PROVIDER if set, otherwise based on which key is present."""
+    chosen = os.getenv("KAVACH_AI_PROVIDER", "").strip().lower()
+    if chosen in ("none", "groq", "claude"):
+        if chosen == "groq" and not groq_key:
+            raise SystemExit("KAVACH_AI_PROVIDER=groq but GROQ_API_KEY is empty.")
+        if chosen == "claude" and not anthropic_key:
+            raise SystemExit("KAVACH_AI_PROVIDER=claude but ANTHROPIC_API_KEY is empty.")
+        return chosen  # type: ignore[return-value]
+    if chosen:
+        raise SystemExit(f"Unknown KAVACH_AI_PROVIDER '{chosen}'. Use none, groq or claude.")
+    if groq_key:
+        return "groq"
+    if anthropic_key:
+        return "claude"
+    return "none"
+
+
+def load_settings() -> Settings:
+    groq_key = os.getenv("GROQ_API_KEY") or None
+    anthropic_key = os.getenv("ANTHROPIC_API_KEY") or None
+    return Settings(
+        telegram_bot_token=os.getenv("TELEGRAM_BOT_TOKEN") or None,
+        ai_provider=_pick_provider(groq_key, anthropic_key),
+        groq_api_key=groq_key,
+        groq_model=os.getenv("KAVACH_GROQ_MODEL", "openai/gpt-oss-120b"),
+        anthropic_api_key=anthropic_key,
+        claude_model=os.getenv("KAVACH_CLAUDE_MODEL", "claude-opus-5-5"),
+        claude_effort=os.getenv("KAVACH_CLAUDE_EFFORT", "low"),
+        ai_timeout_seconds=float(os.getenv("KAVACH_AI_TIMEOUT", "20")),
+        scam_threshold=int(os.getenv("KAVACH_SCAM_THRESHOLD", "6")),
+        suspicious_threshold=int(os.getenv("KAVACH_SUSPICIOUS_THRESHOLD", "3")),
+    )

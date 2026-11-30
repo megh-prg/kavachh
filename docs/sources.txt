@@ -1,0 +1,137 @@
+KAVACH - SCAM CHECKER PROJECT: RESEARCH LINKS
+Collected: 30 Nov 2026
+============================================
+
+--- INDIA: SCAM & CYBER FRAUD DATA ---
+Digital arrest: 21,900 complaints, Rs 647 crore (Jan-Aug 2026), Centre to Supreme Court
+https://www.freepressjournal.in/tech/digital-arrest-fraud-over-21900-complaints-involving-647-crore-registered-in-2026-centre-tells-supreme-court
+
+Cyber fraud statistics India 2026 (losses, complaints, top scam types)
+https://cyberdefence.org.in/blog/cyber-fraud-statistics-india-2026/
+
+India scams 2026: digital arrest, UPI fraud, investment scams ~76% of losses
+https://scamwatchhq.com/india-scams-2026-digital-arrest-upi-fraud-epidemic/
+
+UPI scam guide India 2026 (Paytm, PhonePe, Google Pay attack patterns)
+https://safebrowz.com/blog/upi-paytm-phonepe-google-pay-scam-india-2026
+
+Digital Arrest Fraud in India - research paper
+https://www.researchgate.net/publication/413896963_Digital_Arrest_Fraud_in_India_Examining_the_Legal_and_Investigative_Challenges_in_Combating_Emerging_Cyber_Scams
+
+NITI Aayog - Digital Arrest: The Modern Day Cyber Scam (PDF)
+https://www.niti.gov.in/sites/default/files/2025-04/Digital_Arrest_The_Modern_Day_Cyber_Scam.pdf
+
+Digital India vs digital safety - UPI users vulnerable (Dainik Jagran)
+https://english.dainikjagranmpcg.com/opinion/cyber-fraud-in-india-is-digital-india-safe-for-upi/article-47416
+
+Cyber fraud types, examples, how to report in India
+https://sign3.ai/resources/article/what-is-cyber-fraud-types-real-examples-how-to-report-in-india
+
+--- INDIA: EXISTING GOVT TOOLS (the gap: report-only, no instant checker) ---
+Chakshu reporting facility - 5.2 lakh reports in 2025 vs 2.1 lakh in 2024 (ANI)
+https://www.aninews.in/news/business/chakshu-facility-of-sanchar-saathi-enables-citizens-to-report-suspected-fraud-communications-govt20260205163602/
+
+Chakshu: 39.43 lakh mobiles disconnected, Rs 1,000+ crore loss prevented (Angel One)
+https://www.angelone.in/news/economy/chakshu-under-sanchar-saathi-reports-fraud-39-43-lakh-mobiles-disconnected-over-1-000-crore-loss-prevented
+
+Sanchar Saathi - Wikipedia
+https://en.wikipedia.org/wiki/Sanchar_Saathi
+
+Official portals (for the bot's "what to do" step)
+https://sancharsaathi.gov.in
+https://cybercrime.gov.in
+Helpline: 1930
+
+--- GLOBAL: AI SCAMS & DEEPFAKES 2026 ---
+85% can't tell real from AI content; half met an AI scam (Help Net Security / Malwarebytes)
+https://www.helpnetsecurity.com/2026/06/11/ai-scams-deepfakes-survey/
+
+State of the Call 2026: deepfake voice calls hit 1 in 4 Americans (Hiya)
+https://finance.yahoo.com/news/state-call-2026-ai-deepfake-050100461.html
+
+McAfee 2026 State of the Scamiverse (PDF)
+https://www.mcafee.com/blogs/wp-content/uploads/2026/01/Scamiverse.pdf
+
+FIS research - AI impersonation scams, what consumers want
+https://www.fisglobal.com/about-us/media-room/press-release/2026/us-adults-would-let-ai-protect-their-money-before-letting-ai-spend-it
+
+F-Secure - Scam threats of 2026
+https://www.f-secure.com/us-en/partners/insights/scam-intelligence-and-impacts-report-2026/trust-under-attack
+
+Malwarebytes - AI scams
+https://www.malwarebytes.com/ai-scams
+
+AI financial scams reached 2 in 5 US consumers
+https://localnews8.com/stacker-cybersecurity-privacy/2026/09/03/survey-ai-financial-scams-have-already-reached-2-out-of-5-us-consumers/
+
+--- PROBLEM / IDEA SOURCES ---
+PainPoint Daily - business ideas from real Reddit problems
+https://painpointdaily.com/
+
+Real Startup Ideas
+https://realstartupideas.com/
+
+Real Problem AI
+https://www.realproblem.ai/
+
+BigIdeasDB - Reddit SaaS ideas 2026
+https://bigideasdb.com/reddit-saas-business-ideas-2026
+
+BigIdeasDB - problem-solving app ideas 2026
+https://bigideasdb.com/problem-solving-app-ideas-2026
+
+Startup ideas from Hacker News 2026
+https://startupideasdb.com/ideas/startup-ideas-from-hackernews
+
+Biggest problems in India 2026 (GrowthJockey)
+https://www.growthjockey.com/blogs/problems-in-india-startups-must-solve
+
+Hoover Annual Survey of India 2026
+https://www.hoover.org/research/hoover-annual-survey-india-2026
+
+--- NOTE ---
+Some figures come from blogs, not official sources. Before quoting numbers
+in a README or interview, check them against I4C, MHA, or Parliament replies.
+
+--- FREE AI API OPTIONS (checked 30 Nov 2026; limits change often, verify on official pages) ---
+Groq free tier: ~1,000 requests/day, no credit card (third-party summaries)
+https://klymentiev.com/blog/groq-api-free-tier
+https://benchlm.ai/free-tier/groq
+https://tokenmix.ai/blog/groq-free-tier-limits-2026
+https://costbench.com/software/llm-api-providers/groq/free-plan/
+
+Gemini API free tier: limits per project, reports range from 20 to 500 requests/day
+https://www.aifreeapi.com/en/posts/google-gemini-api-free-tier
+https://imisofts.com/blog/gemini-api-free-tier-limits/
+https://www.memetik.ai/guides/gemini-api-free-tier-limits
+https://whizi.io/resources/gemini-api-rate-limits/
+
+Running models locally with Ollama (free, offline) on 8GB RAM
+https://pinggy.io/amp/blog/small_llms_that_fit_in_8gb_memory/
+https://webscraft.org/blog/ollama-na-8-gb-ram-yaki-modeli-pratsyuyut-u-2026?lang=en
+https://machinelearningmastery.com/top-7-small-language-models-you-can-run-on-a-laptop/
+
+Hindi-focused small models
+https://huggingface.co/eulogik/Bharat-Tiny-LLM-v3
+https://build.nvidia.com/nvidia/nemotron-4-mini-hindi-4b-instruct/modelcard
+
+--- WHERE USERS ARE: WHATSAPP vs WEB APP (checked 30 Nov 2026) ---
+WhatsApp Business / Cloud API pricing (vendor blogs, they disagree; check Meta's official page)
+https://blog.chatlivo.com/whatsapp-business-api-pricing/
+https://leminai.com/whatsapp-api-new-pricing/
+https://chatmitra.com/blog/whatsapp-cloud-api-pricing/
+https://www.buildbyravirai.com/blog/whatsapp-business-api-india-2026-guide
+https://setsmart.io/blog/whatsapp-business-api-pricing
+https://www.greenbubble.io/integrations/whatsapp-business-pricing/
+
+Web Share Target API: let an installed web app (PWA) appear in Android's Share menu
+https://developer.chrome.com/docs/capabilities/web-apis/web-share-target
+https://web.dev/web-share-target
+https://developer.mozilla.org/en-US/docs/Web/Manifest/Reference/share_target
+https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/How_to/Share_data_between_apps
+
+--- SPEECH (READ THE ANSWER ALOUD) ---
+edge-tts: free Python library using Microsoft Edge's online voices (unofficial endpoint)
+https://pypi.python.org/pypi/edge-tts
+Hindi voices: hi-IN-SwaraNeural (female), hi-IN-MadhurNeural (male); newer Azure Hindi voices
+https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/announcing-ga-of-new-indian-voices/4247044
