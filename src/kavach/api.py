@@ -37,15 +37,28 @@ def webhook_secret(token: str, configured: str | None) -> str:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     settings = load_settings()
-    tg_app = None
+    app.state.tg_app = None
+    app.state.telegram_status = "off"
     if settings.telegram_bot_token and settings.public_url:
-        from telegram import Update
+        await _start_telegram(app, settings)
+    yield
+    tg_app = app.state.tg_app
+    if tg_app is not None:
+        await tg_app.stop()
+        await tg_app.shutdown()
 
-        from .bot import build_application
 
-        logging.getLogger("httpx").setLevel(logging.WARNING)
-        tg_app = build_application(settings.telegram_bot_token, get_checker(), webhook=True)
-        secret = webhook_secret(settings.telegram_bot_token, settings.webhook_secret)
+async def _start_telegram(app: FastAPI, settings) -> None:
+    # A Telegram problem (bad token, network) must not take the API down with it.
+    from telegram import Update
+    from telegram.error import InvalidToken, TelegramError
+
+    from .bot import build_application
+
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    tg_app = build_application(settings.telegram_bot_token, get_checker(), webhook=True)
+    secret = webhook_secret(settings.telegram_bot_token, settings.webhook_secret)
+    try:
         await tg_app.initialize()
         await tg_app.start()
         await tg_app.bot.set_webhook(
@@ -53,13 +66,18 @@ async def lifespan(app: FastAPI):
             secret_token=secret,
             allowed_updates=Update.ALL_TYPES,
         )
-        app.state.webhook_secret = secret
-        log.info("Telegram webhook mode on (AI explanations: %s)", settings.ai_provider)
+    except InvalidToken:
+        log.error("Telegram: TELEGRAM_BOT_TOKEN was rejected. Check the value in your environment.")
+        app.state.telegram_status = "error: invalid token"
+        return
+    except (TelegramError, OSError) as e:
+        log.error("Telegram: could not set up the webhook (%s)", type(e).__name__)
+        app.state.telegram_status = f"error: {type(e).__name__}"
+        return
     app.state.tg_app = tg_app
-    yield
-    if tg_app is not None:
-        await tg_app.stop()
-        await tg_app.shutdown()
+    app.state.webhook_secret = secret
+    app.state.telegram_status = "on"
+    log.info("Telegram webhook mode on (AI explanations: %s)", settings.ai_provider)
 
 
 app = FastAPI(title="Kavach", version=__version__, description="Is this message a scam?", lifespan=lifespan)
@@ -76,8 +94,13 @@ class CheckResponse(CheckResult):
 
 
 @app.get("/health")
-def health() -> dict[str, str]:
-    return {"status": "ok", "version": __version__}
+def health(request: Request) -> dict[str, str]:
+    return {
+        "status": "ok",
+        "version": __version__,
+        "telegram": getattr(request.app.state, "telegram_status", "off"),
+        "ai": get_checker().settings.ai_provider,
+    }
 
 
 @app.post("/check", response_model=CheckResponse)

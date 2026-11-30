@@ -135,3 +135,13 @@ edge-tts: free Python library using Microsoft Edge's online voices (unofficial e
 https://pypi.python.org/pypi/edge-tts
 Hindi voices: hi-IN-SwaraNeural (female), hi-IN-MadhurNeural (male); newer Azure Hindi voices
 https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/announcing-ga-of-new-indian-voices/4247044
+
+--- FREE HOSTING (checked 30 Nov 2026) ---
+Render free tier docs (sleeps after 15 min idle, no card)
+https://render.com/docs/free
+https://render.com/articles/platforms-with-a-real-free-tier-for-developers-in-2026
+Comparisons of free hosts
+https://snapdeploy.dev/blog/free-cloud-deployment-platforms-2026-comparison
+https://gregale.dev/articles/free-backend-hosting-tiers-compared
+https://dev.to/octave_nkurunziza_afb0512/free-tier-hosting-for-side-projects-in-2026-real-limits-6ab
+https://www.esube.tech/blog/hosting-telegram-bots-python-free/

@@ -51,11 +51,17 @@ def _pick_provider(groq_key: str | None, anthropic_key: str | None) -> Provider:
     return "none"
 
 
+def _env(name: str) -> str | None:
+    # Pasted secrets often carry stray spaces or quotes.
+    value = (os.getenv(name) or "").strip().strip("'\"").strip()
+    return value or None
+
+
 def load_settings() -> Settings:
-    groq_key = os.getenv("GROQ_API_KEY") or None
-    anthropic_key = os.getenv("ANTHROPIC_API_KEY") or None
+    groq_key = _env("GROQ_API_KEY")
+    anthropic_key = _env("ANTHROPIC_API_KEY")
     return Settings(
-        telegram_bot_token=os.getenv("TELEGRAM_BOT_TOKEN") or None,
+        telegram_bot_token=_env("TELEGRAM_BOT_TOKEN"),
         ai_provider=_pick_provider(groq_key, anthropic_key),
         groq_api_key=groq_key,
         groq_model=os.getenv("KAVACH_GROQ_MODEL", "openai/gpt-oss-120b"),
@@ -66,6 +72,6 @@ def load_settings() -> Settings:
         scam_threshold=int(os.getenv("KAVACH_SCAM_THRESHOLD", "6")),
         suspicious_threshold=int(os.getenv("KAVACH_SUSPICIOUS_THRESHOLD", "3")),
         # Render sets RENDER_EXTERNAL_URL automatically.
-        public_url=os.getenv("PUBLIC_URL") or os.getenv("RENDER_EXTERNAL_URL") or None,
-        webhook_secret=os.getenv("TELEGRAM_WEBHOOK_SECRET") or None,
+        public_url=_env("PUBLIC_URL") or _env("RENDER_EXTERNAL_URL"),
+        webhook_secret=_env("TELEGRAM_WEBHOOK_SECRET"),
     )

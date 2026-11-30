@@ -45,3 +45,26 @@ def test_default_secret_is_stable_and_valid():
     assert s == webhook_secret("123:abc", None)
     assert s.isalnum() and len(s) <= 256
     assert webhook_secret("123:abc", "custom") == "custom"
+
+
+def test_bad_token_does_not_crash_startup(monkeypatch):
+    monkeypatch.setenv("PUBLIC_URL", "https://example.invalid")
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "123456:not-a-real-token-but-right-shape-xxxxxxx")
+
+    async def fail(self):
+        from telegram.error import InvalidToken
+
+        raise InvalidToken()
+
+    monkeypatch.setattr("telegram.ext.Application.initialize", fail)
+    with TestClient(app) as client:
+        body = client.get("/health").json()
+        assert body["status"] == "ok"
+        assert body["telegram"] == "error: invalid token"
+
+
+def test_env_values_are_trimmed(monkeypatch):
+    from kavach.config import load_settings
+
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", '  "123:abc"  ')
+    assert load_settings().telegram_bot_token == "123:abc"
