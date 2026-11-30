@@ -92,3 +92,30 @@ def test_language_detection_and_hindi_reply():
 def test_reply_never_says_safe():
     reply = format_reply(Checker(SETTINGS).check("See you tomorrow"))
     assert "safe" not in reply.lower()
+
+
+def test_aadhaar_request_gets_identity_help_not_1930():
+    result = Checker(SETTINGS).check("Ek aadmi ne call karke mera aadhar aur pan number maanga hai")
+    assert result.verdict >= Verdict.SUSPICIOUS
+    assert result.risk_topics == ["identity"]
+    reply = format_reply(result)
+    assert "1930" not in reply
+    assert "Aadhaar" in reply
+
+
+def test_otp_request_gets_bank_help():
+    result = Checker(SETTINGS).check("Please share the OTP you received")
+    assert "credentials" in result.risk_topics
+    assert "block the card" in format_reply(result)
+
+
+def test_ai_risk_topics_are_added():
+    fake = FakeExplainer(AIAnalysis(verdict="SCAM", risk_topics=["device"]))
+    result = Checker(SETTINGS, explainer=fake).check("Hello, please do what I said")
+    assert result.risk_topics == ["device"]
+
+
+def test_no_red_flags_has_no_report_section():
+    result = Checker(SETTINGS).check("Kal shaam 6 baje milte hain")
+    assert result.risk_topics == []
+    assert "sancharsaathi" not in format_reply(result)

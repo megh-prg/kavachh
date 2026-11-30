@@ -8,12 +8,46 @@ import re
 from . import links, privacy, rules
 from .config import Settings, load_settings
 from .explainer import Explainer, build_explainer
-from .models import CheckResult, Lang, Signal, Verdict
+from .models import CheckResult, Lang, RiskTopic, Signal, Verdict
 
 log = logging.getLogger(__name__)
 
 _DEVANAGARI = re.compile(r"[ऀ-ॿ]")
 MAX_REASONS = 4
+
+# Which rule categories / rule ids point to which risk.
+TOPIC_BY_CATEGORY: dict[str, RiskTopic] = {
+    "upi": "money",
+    "investment": "money",
+    "advance_fee": "money",
+    "lottery": "money",
+    "refund": "money",
+    "job": "money",
+    "parcel": "money",
+    "utility": "money",
+    "digital_arrest": "money",
+    "credentials": "credentials",
+    "banking": "credentials",
+    "identity": "identity",
+    "remote_access": "device",
+    "malware": "device",
+}
+TOPIC_BY_RULE: dict[str, RiskTopic] = {
+    "family_emergency": "money",
+    "authority_threat": "money",
+    "link_apk": "device",
+}
+_TOPIC_ORDER: list[RiskTopic] = ["credentials", "money", "identity", "device"]
+
+
+def risk_topics(signals: list[Signal], extra: list[RiskTopic] | None = None) -> list[RiskTopic]:
+    found = set(extra or [])
+    for s in signals:
+        rule_id = s.id.split(":")[0]
+        topic = TOPIC_BY_RULE.get(rule_id) or TOPIC_BY_CATEGORY.get(s.category)
+        if topic:
+            found.add(topic)
+    return [t for t in _TOPIC_ORDER if t in found]
 
 DEFAULT_ADVICE: dict[Verdict, dict[Lang, list[str]]] = {
     Verdict.SCAM: {
@@ -82,6 +116,7 @@ class Checker:
             signals=signals,
             reasons=[s.reason(lang) for s in signals[:MAX_REASONS]],
             advice=DEFAULT_ADVICE[verdict][lang],
+            risk_topics=risk_topics(signals),
             language=lang,
         )
 
@@ -97,7 +132,11 @@ class Checker:
                     result.advice = ai.advice[:3]
                 elif result.verdict != verdict:
                     result.advice = DEFAULT_ADVICE[result.verdict][lang]
+                result.risk_topics = risk_topics(signals, ai.risk_topics)
                 result.ai_used = True
+
+        if result.verdict == Verdict.NO_RED_FLAGS:
+            result.risk_topics = []
 
         # Don't log message text.
         log.info(

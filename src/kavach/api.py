@@ -21,7 +21,7 @@ from .checker import Checker
 from .config import load_settings
 from .models import CheckResult, Lang
 from .ratelimit import RateLimiter, limit
-from .replies import format_reply
+from .replies import format_reply, if_responded
 from .speech import MAX_AUDIO_BYTES, Transcriber, TranscriptionError
 from .web import router as web_router
 
@@ -118,6 +118,7 @@ class CheckRequest(BaseModel):
 class CheckResponse(CheckResult):
     verdict_label: str
     reply_text: str
+    if_responded: list[str]
 
 
 @app.get("/health")
@@ -137,6 +138,7 @@ def check(req: CheckRequest, checker: Checker = Depends(get_checker)) -> CheckRe
         **result.model_dump(),
         verdict_label=result.verdict.label,
         reply_text=format_reply(result),
+        if_responded=if_responded(result),
     )
 
 

@@ -52,8 +52,11 @@
       <button type="button" id="listen" class="secondary">🔊 <span data-i18n="listen"></span></button>
 
       <div id="report" class="report" hidden>
-        <h3 data-i18n="lostMoney"></h3>
-        <a class="action call" href="tel:1930">📞 <span data-i18n="call1930"></span></a>
+        <div id="responded-box" hidden>
+          <h3 data-i18n="responded"></h3>
+          <ul id="responded"></ul>
+        </div>
+        <a id="call-1930" class="action call" href="tel:1930" hidden>📞 <span data-i18n="call1930"></span></a>
         <a class="action" href="https://cybercrime.gov.in" target="_blank" rel="noopener">🌐 <span data-i18n="reportOnline"></span></a>
         <a class="action" href="https://sancharsaathi.gov.in" target="_blank" rel="noopener">📵 <span data-i18n="reportChakshu"></span></a>
         <button type="button" id="copy" class="action">📋 <span data-i18n="copyComplaint"></span></button>

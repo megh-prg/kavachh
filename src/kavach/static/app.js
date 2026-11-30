@@ -14,8 +14,8 @@ const T = {
     why: "क्यों:",
     whatToDo: "क्या करें:",
     listen: "सुनें",
-    lostMoney: "पैसे चले गए या शक है? अभी करें:",
-    call1930: "1930 पर कॉल करें",
+    responded: "अगर आप जवाब दे चुके हैं:",
+    call1930: "पैसे गए? 1930 पर कॉल करें",
     reportOnline: "cybercrime.gov.in पर शिकायत",
     reportChakshu: "फ़्रॉड मैसेज/कॉल की रिपोर्ट (Chakshu)",
     copyComplaint: "शिकायत का टेक्स्ट कॉपी करें",
@@ -54,8 +54,8 @@ const T = {
     why: "Why:",
     whatToDo: "What to do:",
     listen: "Listen",
-    lostMoney: "Lost money or worried? Do this now:",
-    call1930: "Call 1930",
+    responded: "If you already responded:",
+    call1930: "Lost money? Call 1930",
     reportOnline: "Report at cybercrime.gov.in",
     reportChakshu: "Report fraud SMS/calls (Chakshu)",
     copyComplaint: "Copy complaint text",
@@ -151,7 +151,13 @@ function render(data) {
   $("scam-type").textContent = data.scam_type && data.verdict_label !== "NO_RED_FLAGS" ? data.scam_type : "";
   fillList($("reasons"), data.reasons);
   fillList($("advice"), data.advice);
-  $("report").hidden = data.verdict_label === "NO_RED_FLAGS";
+  const flagged = data.verdict_label !== "NO_RED_FLAGS";
+  const topics = data.risk_topics || [];
+  fillList($("responded"), data.if_responded);
+  $("responded-box").hidden = !(data.if_responded || []).length;
+  // The 1930 helpline is for financial fraud, so only offer it when money or bank details are involved.
+  $("call-1930").hidden = !(topics.includes("money") || topics.includes("credentials"));
+  $("report").hidden = !flagged;
   box.hidden = false;
   box.scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -172,9 +178,7 @@ function speechText(data) {
   const parts = [t("speakVerdict")[data.verdict_label]];
   if (data.reasons?.length) parts.push(t("speakWhy"), ...data.reasons);
   if (data.advice?.length) parts.push(t("speakDo"), ...data.advice);
-  if (data.verdict_label !== "NO_RED_FLAGS") {
-    parts.push(lang === "hi" ? "पैसे चले गए हों तो तुरंत एक नौ तीन शून्य पर कॉल करें।" : "If you lost money, call 1 9 3 0 right away.");
-  }
+  if (data.if_responded?.length) parts.push(t("responded"), ...data.if_responded);
   // Drop emojis and symbols so the voice doesn't read them out.
   return parts.join(". ").replace(/[\p{Extended_Pictographic}‍️]/gu, "").replace(/\.\s*\./g, ".");
 }

@@ -21,7 +21,8 @@ Answer with ONLY a JSON object in exactly this shape:
 {"verdict": "SCAM" | "SUSPICIOUS" | "NO_RED_FLAGS",
  "scam_type": string or null,
  "reasons": [string, ...],
- "advice": [string, ...]}"""
+ "advice": [string, ...],
+ "risk_topics": ["money" | "credentials" | "identity" | "device", ...]}"""
 
 
 class GroqExplainer:

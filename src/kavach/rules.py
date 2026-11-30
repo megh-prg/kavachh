@@ -258,6 +258,23 @@ RULES: list[Rule] = [
         reason_hi="बात छुपाने को कहा गया है, ताकि कोई आपको सावधान न कर सके।",
     ),
     Rule(
+        id="id_documents",
+        category="identity",
+        weight=4,
+        match=[
+            r"aadhaa?r|\bpan\b|pan card|आधार|पैन",
+            r"send|share|bhej|de do|dedo|provide|upload|batao|bata do|details?|photo|copy|scan|number"
+            r"|maang|mang|ask(ed|ing)?|verify|भेज|बता|दें|डिटेल|फ़ोटो|फोटो|माँग|मांग",
+        ],
+        unless=[
+            r"(do not|don't|dont|never)\s+(?:\w+\s+){0,3}(share|send|give)",
+            r"(kisi ko|किसी को)\s*(?:\S+\s+){0,3}(mat|na|मत|न)",
+        ],
+        reason_en="Asks for your Aadhaar or PAN details. Scammers use these to take loans or SIM cards in "
+        "your name.",
+        reason_hi="आपसे आधार या PAN की जानकारी माँगी जा रही है। ठग इनसे आपके नाम पर लोन या सिम ले लेते हैं।",
+    ),
+    Rule(
         id="credentials_form",
         category="credentials",
         weight=4,
@@ -296,7 +313,7 @@ RULES: list[Rule] = [
         category="banking",
         weight=2,
         match=[
-            r"(account|a/c|card|wallet|\bpan\b|aadhaa?r|खाता|आधार).{0,30}(block|suspend|frozen"
+            r"(account|a/c|card|wallet|\bpan\b(?!\s*masala)|aadhaa?r|खाता|आधार).{0,30}(block|suspend|frozen"
             r"|freeze|deactivat|closed?|\bband\b|बंद)"
         ],
         reason_en="Threatens that your account, card or Aadhaar/PAN will be blocked.",

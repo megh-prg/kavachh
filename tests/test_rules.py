@@ -75,3 +75,9 @@ def test_investment():
 
 def test_task_job():
     assert "task_job" in ids("Earn Rs 5000 daily by liking YouTube videos")
+
+
+def test_aadhaar_pan_request():
+    assert "id_documents" in ids("Please send your aadhar card and pan card copy for verification")
+    assert "id_documents" not in ids("Do not share your Aadhaar number with anyone.")
+    assert ids("pan masala khana band karo") == set()

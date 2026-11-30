@@ -1,3 +1,5 @@
+[hidden] { display: none !important; }
+
 :root {
   --green: #0f6e56;
   --green-dark: #085041;

@@ -34,6 +34,10 @@ class Signal(BaseModel):
         return self.reason_hi if lang == "hi" else self.reason_en
 
 
+# What the scammer is after. Decides which "if you already responded" steps to show.
+RiskTopic = Literal["money", "credentials", "identity", "device"]
+
+
 class CheckResult(BaseModel):
     verdict: Verdict
     score: int
@@ -41,5 +45,6 @@ class CheckResult(BaseModel):
     reasons: list[str] = Field(default_factory=list)
     advice: list[str] = Field(default_factory=list)
     scam_type: str | None = None
+    risk_topics: list[RiskTopic] = Field(default_factory=list)
     language: Lang = "en"
     ai_used: bool = False

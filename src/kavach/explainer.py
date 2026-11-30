@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Literal, Protocol
 
 from pydantic import BaseModel, Field
 
-from .models import Lang, Signal, Verdict
+from .models import Lang, RiskTopic, Signal, Verdict
 
 if TYPE_CHECKING:
     from .config import Settings
@@ -37,7 +37,11 @@ or null if none.
 understands. No jargon.
 - advice: 1 to 3 short, concrete next steps (e.g. "Do not call this number", \
 "Check your bill only on the official app"). Don't repeat "never share your \
-OTP/PIN" or "call 1930"; the app always adds those.
+OTP/PIN" or "call 1930"; the app adds help for that itself.
+- risk_topics: what the sender is trying to get, any of: "money" (a payment, \
+transfer, fee or deposit), "credentials" (OTP, PIN, CVV, passwords, bank login), \
+"identity" (Aadhaar, PAN, ID photos, personal details), "device" (installing an \
+app or screen sharing). Empty list if none.
 
 Language: "hi" means simple everyday Hindi in Devanagari script. "en" means \
 simple English. Keep every line under 20 words."""
@@ -48,6 +52,7 @@ class AIAnalysis(BaseModel):
     scam_type: str | None = None
     reasons: list[str] = Field(default_factory=list)
     advice: list[str] = Field(default_factory=list)
+    risk_topics: list[RiskTopic] = Field(default_factory=list)
 
     @property
     def verdict_enum(self) -> Verdict:
