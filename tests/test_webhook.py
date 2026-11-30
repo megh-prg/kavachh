@@ -47,6 +47,12 @@ def test_default_secret_is_stable_and_valid():
     assert webhook_secret("123:abc", "custom") == "custom"
 
 
+def test_secret_with_invalid_chars_is_made_safe():
+    s = webhook_secret("123:abc", "a+b/c=")
+    assert s.isalnum()
+    assert s == webhook_secret("123:abc", "a+b/c=")
+
+
 def test_bad_token_does_not_crash_startup(monkeypatch):
     monkeypatch.setenv("PUBLIC_URL", "https://example.invalid")
     monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "123456:not-a-real-token-but-right-shape-xxxxxxx")

@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import logging
+import re
 from contextlib import asynccontextmanager
 from functools import lru_cache
 
@@ -29,9 +30,14 @@ def get_checker() -> Checker:
     return Checker.from_settings()
 
 
+_SECRET_OK = re.compile(r"[A-Za-z0-9_-]{1,256}")
+
+
 def webhook_secret(token: str, configured: str | None) -> str:
-    # Telegram allows A-Z, a-z, 0-9, _ and - in the secret.
-    return configured or hashlib.sha256(token.encode()).hexdigest()[:48]
+    # Telegram only allows A-Z, a-z, 0-9, _ and - (Render's generated values can contain + / =).
+    if configured and _SECRET_OK.fullmatch(configured):
+        return configured
+    return hashlib.sha256((configured or token).encode()).hexdigest()[:48]
 
 
 @asynccontextmanager
@@ -70,8 +76,13 @@ async def _start_telegram(app: FastAPI, settings) -> None:
         log.error("Telegram: TELEGRAM_BOT_TOKEN was rejected. Check the value in your environment.")
         app.state.telegram_status = "error: invalid token"
         return
-    except (TelegramError, OSError) as e:
-        log.error("Telegram: could not set up the webhook (%s)", type(e).__name__)
+    except TelegramError as e:
+        # Telegram's error messages don't contain the token.
+        log.error("Telegram: could not set up the webhook: %s", e.message)
+        app.state.telegram_status = f"error: {type(e).__name__}: {e.message}"
+        return
+    except OSError as e:
+        log.error("Telegram: network error during setup (%s)", type(e).__name__)
         app.state.telegram_status = f"error: {type(e).__name__}"
         return
     app.state.tg_app = tg_app
