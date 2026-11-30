@@ -9,6 +9,7 @@ from . import links, privacy, rules
 from .config import Settings, load_settings
 from .explainer import Explainer, build_explainer
 from .models import CheckResult, Lang, RiskTopic, Signal, Verdict
+from .netlinks import LinkInspector
 
 log = logging.getLogger(__name__)
 
@@ -96,20 +97,30 @@ def score_to_verdict(signals: list[Signal], settings: Settings) -> tuple[int, Ve
 
 
 class Checker:
-    def __init__(self, settings: Settings | None = None, explainer: Explainer | None = None):
+    def __init__(
+        self,
+        settings: Settings | None = None,
+        explainer: Explainer | None = None,
+        inspector: LinkInspector | None = None,
+    ):
         self.settings = settings or load_settings()
         self.explainer = explainer
+        self.inspector = inspector
 
     @classmethod
     def from_settings(cls, settings: Settings | None = None) -> Checker:
         settings = settings or load_settings()
-        return cls(settings=settings, explainer=build_explainer(settings))
+        inspector = LinkInspector() if settings.online_link_checks else None
+        return cls(settings=settings, explainer=build_explainer(settings), inspector=inspector)
 
     def check(self, text: str, lang: Lang | None = None) -> CheckResult:
         lang = lang or detect_language(text)
 
         # Rules need the original text (e.g. to see a mobile number).
         signals = rules.run(text) + links.run(text)
+        if self.inspector is not None:
+            signals += self.inspector.run(text)
+        signals = list({s.id: s for s in signals}.values())
         signals.sort(key=lambda s: (s.critical, s.weight), reverse=True)
         score, verdict = score_to_verdict(signals, self.settings)
 

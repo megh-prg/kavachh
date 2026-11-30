@@ -26,8 +26,13 @@ class Settings:
     scam_threshold: int
     suspicious_threshold: int
     whisper_model: str = "whisper-large-v3-turbo"
+    vision_model: str = "qwen/qwen3.8-27b"
     public_url: str | None = None
     webhook_secret: str | None = None
+    # Look up domain age and expand short links over the network.
+    online_link_checks: bool = False
+    # sqlite:///path or postgresql://... ; empty means stats and feedback are off.
+    database_url: str | None = None
 
     @property
     def ai_enabled(self) -> bool:
@@ -67,6 +72,7 @@ def load_settings() -> Settings:
         groq_api_key=groq_key,
         groq_model=os.getenv("KAVACH_GROQ_MODEL", "openai/gpt-oss-120b"),
         whisper_model=os.getenv("KAVACH_WHISPER_MODEL", "whisper-large-v3-turbo"),
+        vision_model=os.getenv("KAVACH_VISION_MODEL", "qwen/qwen3.8-27b"),
         anthropic_api_key=anthropic_key,
         claude_model=os.getenv("KAVACH_CLAUDE_MODEL", "claude-opus-5-5"),
         claude_effort=os.getenv("KAVACH_CLAUDE_EFFORT", "low"),
@@ -76,4 +82,6 @@ def load_settings() -> Settings:
         # Render sets RENDER_EXTERNAL_URL automatically.
         public_url=_env("PUBLIC_URL") or _env("RENDER_EXTERNAL_URL"),
         webhook_secret=_env("TELEGRAM_WEBHOOK_SECRET"),
+        online_link_checks=os.getenv("KAVACH_ONLINE_LINK_CHECKS", "1").strip().lower() not in ("0", "false", "no"),
+        database_url=_env("DATABASE_URL"),
     )
