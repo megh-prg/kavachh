@@ -140,3 +140,23 @@ textarea:focus { outline: none; border-color: var(--green); }
 
 footer { max-width: 640px; margin: 0 auto; padding: 16px; font-size: 14px; color: var(--muted); }
 footer a { color: var(--green-dark); }
+
+.card { margin-top: 24px; padding: 16px; background: #fff; border: 1px solid var(--border); border-radius: 14px; }
+.card h3 { margin-top: 0; }
+.golden { margin: 0; padding-left: 22px; }
+.golden li { margin-bottom: 6px; }
+
+.scams { display: grid; gap: 10px; margin: 8px 0; }
+details.scam, .faq details { border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; background: #fff; }
+details.scam summary, .faq summary { font-weight: 600; cursor: pointer; }
+details.scam[open] { border-color: var(--green); }
+details.scam h4 { margin: 10px 0 2px; font-size: 16px; }
+details.scam ul { margin: 0; padding-left: 22px; }
+.faq details { margin-top: 8px; }
+
+.guide-link { display: block; margin-top: 12px; text-align: center; color: var(--green-dark); font-weight: 600; }
+.back { color: var(--green-dark); font-weight: 600; text-decoration: none; }
+.page-title { font-size: 26px; margin: 8px 0 0; }
+.muted { color: var(--muted); }
+a.brand { text-decoration: none; color: inherit; }
+a.secondary { display: block; }

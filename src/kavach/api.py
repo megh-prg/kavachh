@@ -22,6 +22,7 @@ from .config import load_settings
 from .models import CheckResult, Lang
 from .ratelimit import RateLimiter, limit
 from .replies import format_reply, if_responded
+from .scam_guide import guide_ids_for
 from .speech import MAX_AUDIO_BYTES, Transcriber, TranscriptionError
 from .web import router as web_router
 
@@ -119,6 +120,7 @@ class CheckResponse(CheckResult):
     verdict_label: str
     reply_text: str
     if_responded: list[str]
+    guide_ids: list[str]
 
 
 @app.get("/health")
@@ -139,6 +141,7 @@ def check(req: CheckRequest, checker: Checker = Depends(get_checker)) -> CheckRe
         verdict_label=result.verdict.label,
         reply_text=format_reply(result),
         if_responded=if_responded(result),
+        guide_ids=guide_ids_for([s.id for s in result.signals]),
     )
 
 

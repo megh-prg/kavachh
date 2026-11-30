@@ -145,3 +145,43 @@ https://snapdeploy.dev/blog/free-cloud-deployment-platforms-2026-comparison
 https://gregale.dev/articles/free-backend-hosting-tiers-compared
 https://dev.to/octave_nkurunziza_afb0512/free-tier-hosting-for-side-projects-in-2026-real-limits-6ab
 https://www.esube.tech/blog/hosting-telegram-bots-python-free/
+
+--- AADHAAR / PAN MISUSE (checked 30 Nov 2026) ---
+Delhi Police: Rs 1.6 cr loan racket using Aadhaar & PAN of ~50 people (2026)
+https://theprint.in/india/man-held-by-delhi-police-in-rs-1-6-cr-loan-fraud-racket-misused-aadhaar-pan-details-of-50-people/2983864/
+PIB Fact Check: fake MUDRA loan approval messages on WhatsApp asking for Aadhaar/PAN (Sep 2026)
+https://www.digit.in/news/general/applied-for-mudra-loan-recently-beware-of-fake-approval-messages-on-whatsapp-here-is-how-to-stay-safe.html
+Kerala Police warning on fake loan apps (APKs asking for Aadhaar, PAN, photos)
+https://theprint.in/india/kerala-police-warns-public-against-fake-loan-apps/2998290/
+Noida "PM scheme loan" fraud network
+https://www.loansjagat.com/news/pm-scheme-loan-in-10-minutes-inside-the-noida-fraud-network-that-trapped-desperate-borrowers
+Mumbai: loan fraud using leaked identity details
+https://www.freepressjournal.in/mumbai/mumbai-experts-sound-alarm-over-loan-fraud-using-leaked-identity-details
+Aadhaar used to get a SIM in someone else's name (Deccan Herald)
+https://www.deccanherald.com/amp/story/india%2Fkarnataka%2Fbengaluru%2Fmalavika-avinash-s-aadhaar-misused-to-procure-sim-card-in-mumbai-2756402
+Guides: what to do if PAN/Aadhaar is misused
+https://www.lawclarity.in/blog/consumer-law/pan-or-aadhaar-misuse-complaint-india-2026/
+https://www.indianpaycalculator.in/govt-news/aadhaar-pan-loan-fraud-check-block-2026
+
+--- SCAM TYPES IN INDIA, 2026 (used for the scam guide; checked 30 Nov 2026) ---
+Business Standard: top cyber scams and how to stay safe (digital arrest, investment, UPI)
+https://www.business-standard.com/technology/tech-news/protect-yourself-cyber-scams-india-digital-arrest-investment-fraud-126062500136_1.html
+CyberPeace: data behind India's digital fraud surge (loss share by scam type)
+https://cyberpeace.org/resources/blogs/the-data-behind-indias-digital-fraud-surge
+Tribune: Delhiites lost Rs 1,000 crore to cyber fraud in 2025 (investment, digital arrest, boss scams)
+https://www.tribuneindia.com/news/delhi/delhiites-lose-rs-1000-crore-to-cyber-frauds-in-2025/amp
+I4C alert: CM impersonation / deepfake govt-scheme ads
+https://www.sarkaritel.com/chief-minister-impersonation-scam-alert/
+Deccan Herald: e-KYC boom fuelling data scams
+https://www.deccanherald.com/amp/story/india%2Fhow-indias-e-kyc-boom-is-fueling-a-new-wave-of-data-scams-3769314
+Quick Heal: fraud trends in India, mid-2026 report
+https://www.quickheal.co.in/knowledge-centre/fraud-trends-in-india-mid-year-2026-report/
+APK fraud: Karnataka cases up ~190% in four months (2026)
+https://the420.in/karnataka-apk-fraud-surge-senior-citizens-cybercrime/
+APK file scam explainer (wedding card / electricity bill / KYC / income tax .apk)
+https://www.indianpaycalculator.in/govt-news/apk-file-bank-fraud-scam-how-it-works-2026
+https://righttoinformation.wiki/fake-apk-installation-scam-india
+Field guide: common scams in India 2026
+https://www.scanmyshadow.com/blog/2026/09/common-scams-india-2026-field-guide.html
+https://sathikbasha.com/blog/new-scams-in-india-2026-how-to-stay-safe
+https://www.hirobin.ai/blog/scam-calls-india-guide

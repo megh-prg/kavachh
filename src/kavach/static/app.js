@@ -27,6 +27,21 @@ const T = {
     how2: "Kavach बताएगा कि यह ठगी है या नहीं, और जवाब बोलकर सुनाएगा।",
     how3: "WhatsApp से: मैसेज पर लंबा दबाएँ → Share → Kavach।",
     privacy: "आपके मैसेज सेव नहीं किए जाते।",
+    howItWorks: "यह ठगी कैसे होती है, पढ़ें",
+    rulesTitle: "6 सुनहरे नियम",
+    commonTitle: "अभी चल रही आम ठगी",
+    allScams: "सभी तरह की ठगी देखें →",
+    faqTitle: "अक्सर पूछे जाने वाले सवाल",
+    faq1q: "क्या Kavach मुफ़्त है?",
+    faq1a: "हाँ, पूरी तरह मुफ़्त। कोई साइन-अप नहीं।",
+    faq2q: "क्या मेरे मैसेज सेव होते हैं?",
+    faq2a: "नहीं। मैसेज सिर्फ़ जाँच के लिए इस्तेमाल होता है और सेव नहीं किया जाता। AI को भेजने से पहले फ़ोन नंबर, आधार और कार्ड नंबर छुपा दिए जाते हैं।",
+    faq3q: "Kavach कितना सही है?",
+    faq3a: "Kavach आम ठगी के तरीके पहचानता है, लेकिन हर नई ठगी पकड़ना मुमकिन नहीं। इसलिए हम कभी 'सुरक्षित' नहीं कहते। शक हो तो पैसे न भेजें और किसी भरोसेमंद से पूछें।",
+    faq4q: "क्या यह सरकारी ऐप है?",
+    faq4a: "नहीं। Kavach एक स्वतंत्र, मुफ़्त टूल है। शिकायत के लिए यह आपको सरकारी हेल्पलाइन 1930, cybercrime.gov.in और Chakshu तक पहुँचाता है।",
+    faq5q: "WhatsApp से सीधे कैसे जाँचें?",
+    faq5a: "Android पर Chrome में Kavach खोलें → ⋮ → 'होम स्क्रीन पर जोड़ें'। फिर WhatsApp में मैसेज पर लंबा दबाएँ → Share → Kavach।",
     disclaimer: "Kavach सलाह देता है, गारंटी नहीं। शक हो तो पैसे न भेजें और OTP किसी को न बताएं।",
     verdict: { SCAM: "🔴 यह ठगी (स्कैम) है", SUSPICIOUS: "🟠 यह संदिग्ध है", NO_RED_FLAGS: "🟢 ठगी के आम संकेत नहीं मिले" },
     speakVerdict: { SCAM: "यह ठगी है।", SUSPICIOUS: "यह मैसेज संदिग्ध है।", NO_RED_FLAGS: "ठगी के आम संकेत नहीं मिले, फिर भी सावधान रहें।" },
@@ -67,6 +82,21 @@ const T = {
     how2: "Kavach tells you if it's a scam and reads the answer out loud.",
     how3: "From WhatsApp: long-press the message → Share → Kavach.",
     privacy: "Your messages are not stored.",
+    howItWorks: "Read how this scam works",
+    rulesTitle: "6 golden rules",
+    commonTitle: "Common scams right now",
+    allScams: "See all scam types →",
+    faqTitle: "Questions",
+    faq1q: "Is Kavach free?",
+    faq1a: "Yes, completely free. No sign-up.",
+    faq2q: "Are my messages stored?",
+    faq2a: "No. The message is only used for the check and isn't saved. Phone, Aadhaar and card numbers are hidden before anything is sent to the AI.",
+    faq3q: "How accurate is it?",
+    faq3a: "Kavach recognises common scam patterns, but no tool catches every new trick. That's why it never says 'safe'. If in doubt, don't pay and ask someone you trust.",
+    faq4q: "Is this a government app?",
+    faq4a: "No. Kavach is an independent, free tool. For complaints it points you to the official 1930 helpline, cybercrime.gov.in and Chakshu.",
+    faq5q: "How do I check straight from WhatsApp?",
+    faq5a: "On Android, open Kavach in Chrome → ⋮ → 'Add to home screen'. Then in WhatsApp, long-press a message → Share → Kavach.",
     disclaimer: "Kavach gives guidance, not a guarantee. If in doubt, don't pay and never share your OTP.",
     verdict: { SCAM: "🔴 This is a SCAM", SUSPICIOUS: "🟠 This looks suspicious", NO_RED_FLAGS: "🟢 No common scam signs found" },
     speakVerdict: { SCAM: "This is a scam.", SUSPICIOUS: "This message looks suspicious.", NO_RED_FLAGS: "No common scam signs found, but stay careful." },
@@ -102,6 +132,17 @@ function applyLanguage() {
   document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
   $("text").placeholder = lang === "hi" ? "जैसे: आपका बिजली कनेक्शन आज रात कट जाएगा…" : "e.g. Your electricity will be disconnected tonight…";
   if (lastResult) render(lastResult);
+  loadGuide();
+}
+
+async function loadGuide() {
+  try {
+    const data = await KavachGuide.load(lang);
+    KavachGuide.renderRules($("home-rules"), data.rules);
+    KavachGuide.renderScams($("home-scams"), data.scams.filter((s) => s.common), lang);
+  } catch {
+    // The checker still works without the guide.
+  }
 }
 
 function showError(message) {
@@ -158,6 +199,9 @@ function render(data) {
   // The 1930 helpline is for financial fraud, so only offer it when money or bank details are involved.
   $("call-1930").hidden = !(topics.includes("money") || topics.includes("credentials"));
   $("report").hidden = !flagged;
+  const gid = (data.guide_ids || [])[0];
+  $("guide-link").hidden = !gid;
+  if (gid) $("guide-link").href = `/guide#scam-${gid}`;
   box.hidden = false;
   box.scrollIntoView({ behavior: "smooth", block: "start" });
 }

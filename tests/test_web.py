@@ -93,3 +93,19 @@ def test_check_is_rate_limited(monkeypatch):
     headers = {"X-Forwarded-For": "203.0.113.9"}
     assert client.post("/check", json={"text": "hi"}, headers=headers).status_code == 200
     assert client.post("/check", json={"text": "hi"}, headers=headers).status_code == 429
+
+
+def test_guide_page_and_data():
+    assert client.get("/guide").status_code == 200
+    assert client.get("/static/guide.js").status_code == 200
+    hi = client.get("/api/guide", params={"lang": "hi"}).json()
+    en = client.get("/api/guide", params={"lang": "en"}).json()
+    assert len(hi["scams"]) == len(en["scams"]) >= 15
+    assert any(s["common"] for s in en["scams"])
+    assert client.get("/api/guide", params={"lang": "fr"}).status_code == 422
+
+
+def test_check_links_to_guide():
+    app.dependency_overrides[get_checker] = lambda: Checker(SETTINGS)
+    body = client.post("/check", json={"text": "Please share the OTP you received"}).json()
+    assert body["guide_ids"][0] == "otp"

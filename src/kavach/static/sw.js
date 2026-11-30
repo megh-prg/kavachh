@@ -1,7 +1,7 @@
 // Minimal service worker: caches the app shell so it opens quickly and offline.
 // Checks themselves always go to the server.
-const CACHE = "kavach-v1";
-const SHELL = ["/", "/static/style.css", "/static/app.js", "/static/icon-192.png", "/manifest.webmanifest"];
+const CACHE = "kavach-v2";
+const SHELL = ["/", "/static/style.css", "/static/app.js", "/static/guide.js", "/guide", "/static/icon-192.png", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)));

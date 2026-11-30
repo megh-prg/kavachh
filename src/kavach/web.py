@@ -7,6 +7,9 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 
+from .models import Lang
+from .scam_guide import guide_payload
+
 STATIC = Path(__file__).parent / "static"
 
 router = APIRouter(include_in_schema=False)
@@ -14,6 +17,7 @@ router = APIRouter(include_in_schema=False)
 # name -> media type; only these files are served
 FILES = {
     "app.js": "text/javascript",
+    "guide.js": "text/javascript",
     "style.css": "text/css",
     "icon-192.png": "image/png",
     "icon-512.png": "image/png",
@@ -23,6 +27,16 @@ FILES = {
 @router.get("/")
 def index() -> FileResponse:
     return FileResponse(STATIC / "index.html", media_type="text/html")
+
+
+@router.get("/guide")
+def guide_page() -> FileResponse:
+    return FileResponse(STATIC / "guide.html", media_type="text/html")
+
+
+@router.get("/api/guide")
+def guide_data(lang: Lang = "en") -> dict:
+    return guide_payload(lang)
 
 
 @router.get("/manifest.webmanifest")

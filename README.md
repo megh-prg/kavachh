@@ -15,6 +15,7 @@ Live: https://kavach-ofnj.onrender.com · Telegram: [@kavacchh_bot](https://t.me
 - The answer is read out loud in Hindi or English
 - Install it on Android and it shows up in the share menu: long-press a WhatsApp message → Share → Kavach
 - Buttons to call 1930, report on cybercrime.gov.in / Chakshu, and copy a ready-made complaint
+- A scam guide (`/guide`) covering 17 common scams in India, with warning signs and what to do, in Hindi and English
 
 ## Example
 

@@ -50,6 +50,7 @@
       <h3 data-i18n="whatToDo"></h3>
       <ul id="advice" class="advice"></ul>
       <button type="button" id="listen" class="secondary">🔊 <span data-i18n="listen"></span></button>
+      <a id="guide-link" class="guide-link" href="/guide" hidden>📖 <span data-i18n="howItWorks"></span></a>
 
       <div id="report" class="report" hidden>
         <div id="responded-box" hidden>
@@ -76,6 +77,26 @@
         <li data-i18n="how3"></li>
       </ol>
     </section>
+
+    <section class="card">
+      <h3 data-i18n="rulesTitle"></h3>
+      <div id="home-rules"></div>
+    </section>
+
+    <section class="card">
+      <h3 data-i18n="commonTitle"></h3>
+      <div id="home-scams" class="scams"></div>
+      <a class="secondary" href="/guide" data-i18n="allScams"></a>
+    </section>
+
+    <section class="card faq">
+      <h3 data-i18n="faqTitle"></h3>
+      <details><summary data-i18n="faq1q"></summary><p data-i18n="faq1a"></p></details>
+      <details><summary data-i18n="faq2q"></summary><p data-i18n="faq2a"></p></details>
+      <details><summary data-i18n="faq3q"></summary><p data-i18n="faq3a"></p></details>
+      <details><summary data-i18n="faq4q"></summary><p data-i18n="faq4a"></p></details>
+      <details><summary data-i18n="faq5q"></summary><p data-i18n="faq5a"></p></details>
+    </section>
   </main>
 
   <footer>
@@ -84,6 +105,7 @@
     <p><a href="https://github.com/megh-prg/kavachh" target="_blank" rel="noopener">GitHub</a> · <a href="/docs">API</a></p>
   </footer>
 
+  <script src="/static/guide.js"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>

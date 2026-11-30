@@ -23,6 +23,8 @@ Constraints: free for users, cheap to run, no message storage by default.
 - [x] "What to do now" actions: call 1930, cybercrime.gov.in, Chakshu, copy a ready-made complaint
 - [ ] Landing section and privacy notice
 - [x] Basic rate limiting
+- [x] Scam guide: 17 common scam types (en/hi) with warning signs and what to do, golden rules, FAQ
+- [x] Next steps that match the risk (money, OTP/PIN, Aadhaar/PAN, app install)
 
 ## Phase 2: smarter checks
 
