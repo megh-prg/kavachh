@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kavach – Stats</title>
+  <meta name="description" content="Anonymous counts of messages checked with Kavach: verdicts, scam types and feedback.">
+  <meta name="theme-color" content="#0f6e56">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/static/icon-192.png">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">
+      <img src="/static/icon-192.png" alt="" width="40" height="40">
+      <div><h1>Kavach</h1></div>
+    </a>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="hi">हिंदी</button>
+      <button type="button" data-lang="en">English</button>
+    </div>
+  </header>
+
+  <main>
+    <p><a id="s-back" class="back" href="/"></a></p>
+    <h2 id="s-title" class="page-title"></h2>
+    <p id="s-intro" class="muted"></p>
+    <p id="s-off" class="muted" hidden></p>
+
+    <div id="s-data" hidden>
+      <section class="card">
+        <h3 id="s-total-label"></h3>
+        <p id="s-total" class="stat-total"></p>
+        <div id="s-days" class="days" aria-hidden="true"></div>
+      </section>
+      <section class="card">
+        <h3 id="s-verdicts-label"></h3>
+        <ul id="s-verdicts" class="bars"></ul>
+      </section>
+      <section class="card">
+        <h3 id="s-types-label"></h3>
+        <ul id="s-types" class="bars"></ul>
+      </section>
+      <section class="card">
+        <h3 id="s-sources-label"></h3>
+        <ul id="s-sources" class="bars"></ul>
+      </section>
+      <section class="card">
+        <h3 id="s-feedback-label"></h3>
+        <p id="s-feedback"></p>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p id="s-privacy"></p>
+    <p><a href="/">Kavach</a> · <a href="https://github.com/megh-prg/kavachh" target="_blank" rel="noopener">GitHub</a></p>
+  </footer>
+
+  <script src="/static/guide.js"></script>
+  <script src="/static/stats.js"></script>
+</body>
+</html>

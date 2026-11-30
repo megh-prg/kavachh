@@ -160,3 +160,20 @@ details.scam ul { margin: 0; padding-left: 22px; }
 .muted { color: var(--muted); }
 a.brand { text-decoration: none; color: inherit; }
 a.secondary { display: block; }
+
+/* screenshot, feedback, stats */
+.shot { margin-top: 14px; width: 100%; }
+.read-box { margin: 10px 0 4px; font-size: 15px; color: var(--muted); }
+.read-box p { white-space: pre-wrap; background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+.feedback { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 16px; font-size: 16px; }
+.feedback button { font-size: 22px; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 4px 12px; cursor: pointer; }
+.feedback button:disabled { opacity: 0.5; cursor: default; }
+.stat-total { font-size: 40px; font-weight: 700; margin: 0; color: var(--green-dark); }
+.bars { list-style: none; padding: 0; margin: 8px 0 0; }
+.bars li { display: grid; grid-template-columns: minmax(110px, 40%) 1fr auto; align-items: center; gap: 8px; margin: 6px 0; font-size: 15px; }
+.bars .bar { height: 12px; border-radius: 6px; background: var(--green); min-width: 2px; }
+.bars .bar.scam { background: var(--red); }
+.bars .bar.suspicious { background: var(--amber); }
+.bars .bar.clear { background: var(--ok); }
+.days { display: flex; align-items: flex-end; gap: 3px; height: 90px; margin-top: 8px; }
+.days span { flex: 1; background: var(--green); border-radius: 3px 3px 0 0; min-height: 2px; }

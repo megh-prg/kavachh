@@ -8,6 +8,15 @@ const T = {
     micWorking: "समझ रहे हैं…",
     micHint: "मैसेज पढ़कर सुनाइए, या बताइए कि उसमें क्या लिखा है।",
     or: "या",
+    shotBtn: "स्क्रीनशॉट से जाँचें",
+    shotHint: "मैसेज का स्क्रीनशॉट चुनें, Kavach उसे पढ़कर जाँचेगा।",
+    reading: "स्क्रीनशॉट पढ़ रहे हैं…",
+    readFromImage: "स्क्रीनशॉट में यह पढ़ा गया",
+    errImage: "स्क्रीनशॉट में मैसेज पढ़ नहीं पाए। साफ़ स्क्रीनशॉट चुनें या मैसेज लिखें।",
+    errImageOff: "अभी स्क्रीनशॉट जाँच उपलब्ध नहीं है। मैसेज लिखकर भेजें।",
+    feedbackQ: "क्या यह जवाब सही लगा?",
+    feedbackThanks: "धन्यवाद! इससे Kavach बेहतर होता है।",
+    statsLink: "आँकड़े",
     pasteLabel: "मैसेज यहाँ चिपकाएँ या लिखें",
     checkBtn: "जाँच करें",
     checking: "जाँच हो रही है…",
@@ -23,9 +32,9 @@ const T = {
     installText: "Kavach को फ़ोन में जोड़ें, फिर WhatsApp में मैसेज पर लंबा दबाकर Share → Kavach से सीधे जाँचें।",
     installBtn: "होम स्क्रीन पर जोड़ें",
     howTitle: "कैसे इस्तेमाल करें",
-    how1: "🎤 दबाकर मैसेज बोलें, या मैसेज यहाँ चिपकाएँ।",
+    how1: "🎤 दबाकर मैसेज बोलें, मैसेज यहाँ चिपकाएँ, या 📷 स्क्रीनशॉट चुनें।",
     how2: "Kavach बताएगा कि यह ठगी है या नहीं, और जवाब बोलकर सुनाएगा।",
-    how3: "WhatsApp से: मैसेज पर लंबा दबाएँ → Share → Kavach।",
+    how3: "WhatsApp से: मैसेज या फ़ोटो पर लंबा दबाएँ → Share → Kavach।",
     privacy: "आपके मैसेज सेव नहीं किए जाते।",
     howItWorks: "यह ठगी कैसे होती है, पढ़ें",
     rulesTitle: "6 सुनहरे नियम",
@@ -35,7 +44,7 @@ const T = {
     faq1q: "क्या Kavach मुफ़्त है?",
     faq1a: "हाँ, पूरी तरह मुफ़्त। कोई साइन-अप नहीं।",
     faq2q: "क्या मेरे मैसेज सेव होते हैं?",
-    faq2a: "नहीं। मैसेज सिर्फ़ जाँच के लिए इस्तेमाल होता है और सेव नहीं किया जाता। AI को भेजने से पहले फ़ोन नंबर, आधार और कार्ड नंबर छुपा दिए जाते हैं।",
+    faq2a: "नहीं। मैसेज सिर्फ़ जाँच के लिए इस्तेमाल होता है और सेव नहीं किया जाता। AI को भेजने से पहले फ़ोन नंबर, आधार और कार्ड नंबर छुपा दिए जाते हैं। स्क्रीनशॉट पढ़ने के लिए AI को भेजा जाता है, सेव नहीं होता। हम सिर्फ़ गिनती रखते हैं (कितनी जाँच, कौन-सी ठगी), मैसेज नहीं।",
     faq3q: "Kavach कितना सही है?",
     faq3a: "Kavach आम ठगी के तरीके पहचानता है, लेकिन हर नई ठगी पकड़ना मुमकिन नहीं। इसलिए हम कभी 'सुरक्षित' नहीं कहते। शक हो तो पैसे न भेजें और किसी भरोसेमंद से पूछें।",
     faq4q: "क्या यह सरकारी ऐप है?",
@@ -63,6 +72,15 @@ const T = {
     micWorking: "Understanding…",
     micHint: "Read the message out loud, or describe what it says.",
     or: "or",
+    shotBtn: "Check a screenshot",
+    shotHint: "Pick a screenshot of the message and Kavach will read and check it.",
+    reading: "Reading the screenshot…",
+    readFromImage: "Text read from the screenshot",
+    errImage: "Couldn't read a message in that screenshot. Try a clearer one, or type the message.",
+    errImageOff: "Screenshot checking isn't available right now. Please type the message.",
+    feedbackQ: "Was this answer right?",
+    feedbackThanks: "Thanks! This helps Kavach get better.",
+    statsLink: "Stats",
     pasteLabel: "Paste or type the message here",
     checkBtn: "Check",
     checking: "Checking…",
@@ -78,9 +96,9 @@ const T = {
     installText: "Add Kavach to your phone. Then in WhatsApp, long-press a message → Share → Kavach to check it.",
     installBtn: "Add to home screen",
     howTitle: "How to use",
-    how1: "Tap 🎤 and speak the message, or paste it here.",
+    how1: "Tap 🎤 and speak the message, paste it here, or pick a 📷 screenshot.",
     how2: "Kavach tells you if it's a scam and reads the answer out loud.",
-    how3: "From WhatsApp: long-press the message → Share → Kavach.",
+    how3: "From WhatsApp: long-press the message or photo → Share → Kavach.",
     privacy: "Your messages are not stored.",
     howItWorks: "Read how this scam works",
     rulesTitle: "6 golden rules",
@@ -90,7 +108,7 @@ const T = {
     faq1q: "Is Kavach free?",
     faq1a: "Yes, completely free. No sign-up.",
     faq2q: "Are my messages stored?",
-    faq2a: "No. The message is only used for the check and isn't saved. Phone, Aadhaar and card numbers are hidden before anything is sent to the AI.",
+    faq2a: "No. The message is only used for the check and isn't saved. Phone, Aadhaar and card numbers are hidden before anything is sent to the AI. Screenshots are sent to the AI to be read and aren't saved. We only keep counts (how many checks, which scam types), never the message.",
     faq3q: "How accurate is it?",
     faq3a: "Kavach recognises common scam patterns, but no tool catches every new trick. That's why it never says 'safe'. If in doubt, don't pay and ask someone you trust.",
     faq4q: "Is this a government app?",
@@ -153,7 +171,7 @@ function showError(message) {
 
 // ---- checking ----
 
-async function check(text) {
+async function check(text, source = "web") {
   text = (text || "").trim();
   if (!text) return showError(t("errEmpty"));
   showError("");
@@ -166,15 +184,11 @@ async function check(text) {
     const res = await fetch("/check", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, lang }),
+      body: JSON.stringify({ text, lang, source }),
     });
     if (res.status === 429) return showError(t("errBusy"));
     if (!res.ok) throw new Error(res.status);
-    const data = await res.json();
-    showError("");
-    lastResult = data;
-    render(data);
-    speak(data);
+    showResult(await res.json());
   } catch (e) {
     showError(t("errNetwork"));
   } finally {
@@ -182,6 +196,13 @@ async function check(text) {
     btn.disabled = false;
     btn.textContent = t("checkBtn");
   }
+}
+
+function showResult(data) {
+  showError("");
+  lastResult = data;
+  render(data);
+  speak(data);
 }
 
 function render(data) {
@@ -202,6 +223,14 @@ function render(data) {
   const gid = (data.guide_ids || [])[0];
   $("guide-link").hidden = !gid;
   if (gid) $("guide-link").href = `/guide#scam-${gid}`;
+  $("read-box").hidden = !data.extracted_text;
+  $("read-text").textContent = data.extracted_text || "";
+  if (data.check_id !== shownFeedbackFor) {
+    shownFeedbackFor = data.check_id;
+    $("feedback").querySelectorAll("button").forEach((b) => (b.disabled = false));
+    $("feedback-thanks").hidden = true;
+  }
+  $("feedback").hidden = !data.check_id;
   box.hidden = false;
   box.scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -297,9 +326,74 @@ async function sendAudio(blob) {
     const { text } = await res.json();
     if (!text) return showError(t("errVoice"));
     $("text").value = text;
-    await check(text);
+    await check(text, "voice");
   } catch {
     showError(t("errNetwork"));
+  }
+}
+
+// ---- screenshots ----
+
+// Phone screenshots are large; shrink them in the browser so uploads are quick on slow networks.
+async function shrink(file) {
+  try {
+    const img = await createImageBitmap(file);
+    const scale = Math.min(1, 2000 / Math.max(img.width, img.height));
+    if (scale === 1 && file.size < 1.5e6 && /jpe?g|png|webp/.test(file.type)) return file;
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(img.width * scale);
+    canvas.height = Math.round(img.height * scale);
+    canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+    return await new Promise((resolve) => canvas.toBlob((b) => resolve(b || file), "image/jpeg", 0.85));
+  } catch {
+    return file;
+  }
+}
+
+async function checkImage(file) {
+  if (!file) return;
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  showError("");
+  const btn = $("shot");
+  btn.disabled = true;
+  btn.querySelector("span").textContent = t("reading");
+  const slowTimer = setTimeout(() => showError(t("slow")), 8000);
+  try {
+    const form = new FormData();
+    form.append("image", await shrink(file), "screenshot.jpg");
+    form.append("lang", lang);
+    const res = await fetch("/check-image", { method: "POST", body: form });
+    if (res.status === 429) return showError(t("errBusy"));
+    if (res.status === 503) return showError(t("errImageOff"));
+    if (!res.ok) return showError(t("errImage"));
+    const data = await res.json();
+    lastText = data.extracted_text || "";
+    showResult(data);
+  } catch {
+    showError(t("errNetwork"));
+  } finally {
+    clearTimeout(slowTimer);
+    btn.disabled = false;
+    btn.querySelector("span").textContent = t("shotBtn");
+  }
+}
+
+// ---- feedback ----
+
+let shownFeedbackFor = null;
+
+async function sendFeedback(helpful) {
+  if (!lastResult?.check_id) return;
+  $("feedback").querySelectorAll("button").forEach((b) => (b.disabled = true));
+  $("feedback-thanks").hidden = false;
+  try {
+    await fetch("/feedback", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ check_id: lastResult.check_id, helpful }),
+    });
+  } catch {
+    // Feedback is best-effort.
   }
 }
 
@@ -338,6 +432,14 @@ document.querySelectorAll("[data-lang]").forEach((b) =>
 );
 $("check").addEventListener("click", () => check($("text").value));
 $("mic").addEventListener("click", toggleRecording);
+$("shot").addEventListener("click", () => $("shot-input").click());
+$("shot-input").addEventListener("change", (e) => {
+  checkImage(e.target.files[0]);
+  e.target.value = "";
+});
+$("feedback").querySelectorAll("button").forEach((b) =>
+  b.addEventListener("click", () => sendFeedback(b.dataset.vote === "1"))
+);
 $("listen").addEventListener("click", () => lastResult && speak(lastResult));
 $("copy").addEventListener("click", copyComplaint);
 $("install-btn").addEventListener("click", async () => {
@@ -354,7 +456,19 @@ applyLanguage();
 // Text shared from another app (e.g. WhatsApp → Share → Kavach) arrives as ?text=...
 const params = new URLSearchParams(location.search);
 const shared = [params.get("title"), params.get("text"), params.get("url")].filter(Boolean).join("\n");
-if (shared) {
+if (params.get("image")) {
+  // A shared screenshot: the service worker kept it in a cache for us.
+  history.replaceState(null, "", "/");
+  caches
+    .open("kavach-share")
+    .then(async (cache) => {
+      const res = await cache.match("/shared-image");
+      if (!res) return shared && check(shared);
+      await cache.delete("/shared-image");
+      await checkImage(await res.blob());
+    })
+    .catch(() => showError(t("errImage")));
+} else if (shared) {
   $("text").value = shared;
   history.replaceState(null, "", "/");
   check(shared);

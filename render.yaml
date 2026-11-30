@@ -13,5 +13,8 @@ services:
         sync: false
       - key: GROQ_API_KEY
         sync: false
+      # Optional: a PostgreSQL URL (e.g. Neon free tier) for stats and feedback.
+      - key: DATABASE_URL
+        sync: false
       - key: TELEGRAM_WEBHOOK_SECRET
         generateValue: true

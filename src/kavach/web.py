@@ -18,6 +18,7 @@ router = APIRouter(include_in_schema=False)
 FILES = {
     "app.js": "text/javascript",
     "guide.js": "text/javascript",
+    "stats.js": "text/javascript",
     "style.css": "text/css",
     "icon-192.png": "image/png",
     "icon-512.png": "image/png",
@@ -32,6 +33,11 @@ def index() -> FileResponse:
 @router.get("/guide")
 def guide_page() -> FileResponse:
     return FileResponse(STATIC / "guide.html", media_type="text/html")
+
+
+@router.get("/stats")
+def stats_page() -> FileResponse:
+    return FileResponse(STATIC / "stats.html", media_type="text/html")
 
 
 @router.get("/api/guide")

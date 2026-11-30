@@ -12,8 +12,11 @@ import logging
 import re
 from contextlib import asynccontextmanager
 from functools import lru_cache
+from typing import Literal
+from urllib.parse import urlencode
 
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 
 from . import __version__
@@ -24,6 +27,8 @@ from .ratelimit import RateLimiter, limit
 from .replies import format_reply, if_responded
 from .scam_guide import guide_ids_for
 from .speech import MAX_AUDIO_BYTES, Transcriber, TranscriptionError
+from .store import Source, Store, build_store
+from .vision import MAX_IMAGE_BYTES, ImageReader, ImageReadError
 from .web import router as web_router
 
 log = logging.getLogger("kavach.api")
@@ -42,8 +47,23 @@ def get_transcriber() -> Transcriber | None:
     return Transcriber(settings.groq_api_key, settings.whisper_model)
 
 
+@lru_cache
+def get_image_reader() -> ImageReader | None:
+    settings = load_settings()
+    if not settings.groq_api_key:
+        return None
+    return ImageReader(settings.groq_api_key, settings.vision_model)
+
+
+@lru_cache
+def get_store() -> Store | None:
+    return build_store(load_settings().database_url)
+
+
 check_limiter = RateLimiter(limit=30, window_seconds=60)
 transcribe_limiter = RateLimiter(limit=10, window_seconds=60)
+image_limiter = RateLimiter(limit=10, window_seconds=60)
+feedback_limiter = RateLimiter(limit=30, window_seconds=60)
 
 
 _SECRET_OK = re.compile(r"[A-Za-z0-9_-]{1,256}")
@@ -78,7 +98,14 @@ async def _start_telegram(app: FastAPI, settings) -> None:
     from .bot import build_application
 
     logging.getLogger("httpx").setLevel(logging.WARNING)
-    tg_app = build_application(settings.telegram_bot_token, get_checker(), webhook=True)
+    tg_app = build_application(
+        settings.telegram_bot_token,
+        get_checker(),
+        webhook=True,
+        image_reader=get_image_reader(),
+        transcriber=get_transcriber(),
+        store=get_store(),
+    )
     secret = webhook_secret(settings.telegram_bot_token, settings.webhook_secret)
     try:
         await tg_app.initialize()
@@ -114,6 +141,8 @@ app.include_router(web_router)
 class CheckRequest(BaseModel):
     text: str = Field(min_length=1, max_length=4000)
     lang: Lang | None = None
+    # How the text was entered; only used for anonymous stats.
+    source: Literal["web", "voice", "api"] = "api"
 
 
 class CheckResponse(CheckResult):
@@ -121,28 +150,93 @@ class CheckResponse(CheckResult):
     reply_text: str
     if_responded: list[str]
     guide_ids: list[str]
+    # Set when stats are on; send it back to /feedback.
+    check_id: str | None = None
+    # For screenshots: the text that was read from the image.
+    extracted_text: str | None = None
 
 
-@app.get("/health")
-def health(request: Request) -> dict[str, str]:
-    return {
-        "status": "ok",
-        "version": __version__,
-        "telegram": getattr(request.app.state, "telegram_status", "off"),
-        "ai": get_checker().settings.ai_provider,
-    }
-
-
-@app.post("/check", response_model=CheckResponse, dependencies=[Depends(limit(check_limiter))])
-def check(req: CheckRequest, checker: Checker = Depends(get_checker)) -> CheckResponse:
-    result = checker.check(req.text, req.lang)
+def respond(result: CheckResult, source: Source, store: Store | None, extracted: str | None = None) -> CheckResponse:
+    guide_ids = guide_ids_for([s.id for s in result.signals])
+    check_id = store.record(result, source, guide_ids[0] if guide_ids else None) if store else None
     return CheckResponse(
         **result.model_dump(),
         verdict_label=result.verdict.label,
         reply_text=format_reply(result),
         if_responded=if_responded(result),
-        guide_ids=guide_ids_for([s.id for s in result.signals]),
+        guide_ids=guide_ids,
+        check_id=check_id,
+        extracted_text=extracted,
     )
+
+
+@app.get("/health")
+def health(request: Request) -> dict[str, str]:
+    settings = get_checker().settings
+    return {
+        "status": "ok",
+        "version": __version__,
+        "telegram": getattr(request.app.state, "telegram_status", "off"),
+        "ai": settings.ai_provider,
+        "link_checks": "online" if get_checker().inspector else "offline",
+        "stats": "on" if get_store() else "off",
+    }
+
+
+@app.post("/check", response_model=CheckResponse, dependencies=[Depends(limit(check_limiter))])
+def check(
+    req: CheckRequest,
+    checker: Checker = Depends(get_checker),
+    store: Store | None = Depends(get_store),
+) -> CheckResponse:
+    return respond(checker.check(req.text, req.lang), req.source, store)
+
+
+@app.post("/check-image", response_model=CheckResponse, dependencies=[Depends(limit(image_limiter))])
+def check_image(
+    image: UploadFile = File(...),
+    lang: Lang | None = Form(default=None),
+    reader: ImageReader | None = Depends(get_image_reader),
+    checker: Checker = Depends(get_checker),
+    store: Store | None = Depends(get_store),
+) -> CheckResponse:
+    if reader is None:
+        raise HTTPException(status_code=503, detail="Screenshot checking is not configured on this server.")
+    data = image.file.read(MAX_IMAGE_BYTES + 1)
+    try:
+        text = reader.read(data)
+    except ImageReadError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+    text = text[:4000]
+    return respond(checker.check(text, lang), "image", store, extracted=text)
+
+
+class FeedbackRequest(BaseModel):
+    check_id: str = Field(min_length=36, max_length=36)
+    helpful: bool
+
+
+@app.post("/feedback", dependencies=[Depends(limit(feedback_limiter))])
+def feedback(req: FeedbackRequest, store: Store | None = Depends(get_store)) -> dict[str, bool]:
+    if store is None:
+        raise HTTPException(status_code=503, detail="Feedback is not enabled on this server.")
+    return {"saved": store.vote(req.check_id, req.helpful)}
+
+
+@app.get("/api/stats")
+def stats(days: int = 30, store: Store | None = Depends(get_store)) -> dict:
+    if store is None:
+        return {"enabled": False}
+    return {"enabled": True, **store.stats(max(1, min(days, 365)))}
+
+
+@app.post("/share", include_in_schema=False)
+async def share_fallback(request: Request) -> RedirectResponse:
+    # The service worker normally handles shares. If it isn't running yet, keep the text
+    # and open the app; a shared image can't be passed along this way.
+    form = await request.form()
+    params = {k: str(form[k])[:4000] for k in ("title", "text", "url") if isinstance(form.get(k), str) and form[k]}
+    return RedirectResponse("/?" + urlencode(params) if params else "/", status_code=303)
 
 
 class TranscribeResponse(BaseModel):
