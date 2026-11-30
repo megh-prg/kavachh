@@ -286,6 +286,142 @@ RULES: list[Rule] = [
         reason_en="Asks you to enter bank login or card details. Never do this from a message link.",
         reason_hi="बैंक लॉगिन या कार्ड की जानकारी डालने को कहा गया है। मैसेज के लिंक से यह कभी न करें।",
     ),
+    Rule(
+        id="sextortion",
+        category="sextortion",
+        weight=6,
+        match=[
+            r"nude|obscene|private video|intimate|recorded (your )?video|video call (recording|record)"
+            r"|tera video|tumhara video|aapka video|अश्लील|तेरा वीडियो|आपका वीडियो",
+            r"viral|leak|send (it )?to (your )?(family|contacts|friends)|pay or|paise do|paise bhej|वायरल|घरवालों",
+        ],
+        reason_en="Threatens to spread a video of you unless you pay. This is blackmail. Paying never makes it stop.",
+        reason_hi="पैसे न देने पर आपका वीडियो फैलाने की धमकी है। यह ब्लैकमेल है, पैसे देने से यह नहीं रुकता।",
+    ),
+    Rule(
+        id="loan_offer",
+        category="loan",
+        weight=3,
+        match=[
+            r"loan (is |has been )?(approved|sanctioned|pass)|pre-?approved loan|instant loan|mudra loan"
+            r"|loan offer|लोन (मंजूर|पास|अप्रूव)|मुद्रा लोन"
+        ],
+        reason_en="Offers a loan you didn't apply for. Fake loan offers collect documents and 'processing fees'.",
+        reason_hi="बिना अप्लाई किए लोन का ऑफ़र है। नकली लोन ऑफ़र दस्तावेज़ और 'प्रोसेसिंग फ़ीस' ठगते हैं।",
+    ),
+    Rule(
+        id="crypto_trading",
+        category="investment",
+        weight=3,
+        match=[
+            r"crypto|bitcoin|\busdt\b|forex|binary option|trading app|क्रिप्टो",
+            r"profit|return|invest|deposit|earn|मुनाफ़ा|मुनाफा|कमाई",
+        ],
+        reason_en="Pushes crypto, forex or a trading app with promises of profit. Most such offers are scams.",
+        reason_hi="क्रिप्टो, फ़ॉरेक्स या ट्रेडिंग ऐप में मुनाफ़े का लालच है। ऐसे ज़्यादातर ऑफ़र ठगी होते हैं।",
+    ),
+    Rule(
+        id="withdrawal_fee",
+        category="investment",
+        weight=4,
+        match=[r"(withdraw|withdrawal|nikal|निकाल)\w*.{0,40}(tax|fee|charge|deposit|टैक्स|फ़ीस|फीस)"],
+        reason_en="Asks for a tax or fee before you can withdraw your money. Real platforms deduct charges, "
+        "they don't ask you to pay more.",
+        reason_hi="पैसा निकालने से पहले टैक्स या फ़ीस माँगी जा रही है। असली प्लेटफ़ॉर्म ऐसे अलग से पैसे नहीं माँगते।",
+    ),
+    Rule(
+        id="army_buyer",
+        category="upi",
+        weight=4,
+        match=[
+            r"\barmy\b|military|\bcrpf\b|\bbsf\b|jawan|fauji|फौजी|फ़ौजी|सेना",
+            r"\b(olx|rent|room|flat|house|bike|car|buy|purchase|advance|payment|qr)\b|किराए|खरीद",
+        ],
+        reason_en="Buyer or seller says they are in the army. This is a very common OLX / rent scam.",
+        reason_hi="खरीदार या मकान मालिक खुद को फ़ौजी बताता है। यह OLX / किराए की बहुत आम ठगी है।",
+    ),
+    Rule(
+        id="upi_collect",
+        category="upi",
+        weight=4,
+        match=[
+            r"collect request|payment request|request (bheji|sent|bheja)|रिक्वेस्ट",
+            r"accept|approve|\bpin\b|स्वीकार|पिन",
+        ],
+        reason_en="Asks you to accept a UPI request. Accepting a collect request sends money out of your account.",
+        reason_hi="UPI रिक्वेस्ट स्वीकार करने को कहा गया है। कलेक्ट रिक्वेस्ट स्वीकार करने से पैसे आपके खाते से जाते हैं।",
+    ),
+    Rule(
+        id="gas_kyc",
+        category="utility",
+        weight=3,
+        match=[
+            r"gas connection|\blpg\b|indane|hp gas|bharat gas|गैस",
+            r"disconnect|block|\bband\b|बंद|kyc|suspend|cancel",
+        ],
+        reason_en="Threatens to cut or block your gas connection. Check only with your gas agency or its official app.",
+        reason_hi="गैस कनेक्शन बंद करने की धमकी है। सिर्फ़ गैस एजेंसी या उसके आधिकारिक ऐप से जाँच करें।",
+    ),
+    Rule(
+        id="account_rental",
+        category="job",
+        weight=4,
+        match=[
+            r"(rent|lend|use|kiraye|किराए)\W+(?:\w+\W+){0,3}(bank account|account|sim)|commission\W+(?:\w+\W+){0,4}"
+            r"(account|transfer)|apna account (do|de do)|खाता किराए"
+        ],
+        reason_en="Asks to use or 'rent' your bank account or SIM. This is used to move stolen money and can "
+        "get you arrested.",
+        reason_hi="आपका बैंक खाता या सिम 'किराए' पर माँगा जा रहा है। इससे चोरी का पैसा घुमाया जाता है और आप पर केस हो सकता है।",
+    ),
+    Rule(
+        id="boss_impersonation",
+        category="impersonation",
+        weight=4,
+        match=[
+            r"(i am|this is|main) (your )?(boss|ceo|director|manager|\bmd\b)|(boss|ceo|director|sir|madam)\W+"
+            r"(?:\w+\W+){0,4}new number",
+            r"gift card|amazon (pay )?card|google play card|urgent(ly)? (transfer|payment|pay)|in a meeting"
+            r"|meeting mein|confidential",
+        ],
+        reason_en="Someone claims to be your boss and wants urgent payment or gift cards. Confirm with them in "
+        "person or on their known number.",
+        reason_hi="कोई आपका बॉस बनकर तुरंत भुगतान या गिफ़्ट कार्ड माँग रहा है। उनसे खुद या पुराने नंबर पर पक्का करें।",
+    ),
+    Rule(
+        id="govt_scheme",
+        category="govt_scheme",
+        weight=3,
+        match=[
+            r"pm[- ]?kisan|mudra|yojana|योजना|free laptop|free recharge|free scooty|subsidy|सब्सिडी"
+            r"|government scheme|sarkari scheme|सरकारी",
+            r"apk|link|register|fee|kyc|click|http|form|claim|शुल्क|लिंक|रजिस्टर",
+        ],
+        unless=[r"\.gov\.in(?![\w.-])|\.nic\.in(?![\w.-])"],
+        reason_en="Talks about a government scheme but uses a link, app or fee that is not from a .gov.in site.",
+        reason_hi="सरकारी योजना की बात है, लेकिन लिंक, ऐप या फ़ीस किसी .gov.in साइट से नहीं है।",
+    ),
+    Rule(
+        id="e_challan",
+        category="govt_scheme",
+        weight=4,
+        match=[r"challan|चालान|traffic fine", r"pay|link|apk|download|http|भुगतान|लिंक"],
+        unless=[r"parivahan\.gov\.in(?![\w.-])"],
+        reason_en="Traffic challan message with a payment link or app that is not the official Parivahan website.",
+        reason_hi="ट्रैफ़िक चालान का मैसेज है, पर भुगतान का लिंक या ऐप आधिकारिक परिवहन वेबसाइट का नहीं है।",
+    ),
+    Rule(
+        id="wrong_transfer",
+        category="upi",
+        weight=4,
+        match=[
+            r"(galti se|by mistake|wrongly|mistakenly|गलती से)\W+(?:\w+\W+){0,8}(sent|transfer|bhej|credited|aa gaya"
+            r"|aa gaye|भेज|आ गए|आ गया)",
+            r"return|wapas|vapas|refund|back|लौटा|वापस",
+        ],
+        reason_en="Says money was sent to you by mistake and asks you to return it. Check your bank app, not the SMS.",
+        reason_hi="कहा जा रहा है कि गलती से पैसे भेज दिए, वापस करो। SMS नहीं, अपना बैंक ऐप देखें।",
+    ),
     # weak signals
     Rule(
         id="urgency",

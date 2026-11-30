@@ -31,7 +31,10 @@ There is no "safe" verdict. The lowest level is `NO_RED_FLAGS`.
 | `explainer.py` | shared prompt, `AIAnalysis` schema, provider selection |
 | `explainer_groq.py` | Groq (JSON mode, validated with Pydantic) |
 | `explainer_claude.py` | Anthropic (structured output) |
-| `replies.py` | formats the result as a chat message |
+| `replies.py` | formats the result as a chat message, with next steps matched to the risk |
+| `scam_guide.py` | bilingual guide to common scams, linked from results |
+| `speech.py` | speech-to-text (Groq Whisper) |
+| `web.py`, `static/` | web app (PWA), scam guide page |
 | `bot.py` | Telegram bot (long polling) |
 | `api.py` | FastAPI: `POST /check`, `GET /health` |
 
@@ -75,6 +78,19 @@ Thresholds can be changed in `.env`.
 | account / card / Aadhaar block threat | 2 |
 | join a Telegram / WhatsApp group | 2 |
 | refund via link | 2 |
+| sextortion (video blackmail) | 6 |
+| Aadhaar / PAN request | 4 |
+| withdrawal fee / tax | 4 |
+| "army" buyer or landlord | 4 |
+| accept UPI collect request | 4 |
+| rent out your bank account / SIM | 4 |
+| boss impersonation + gift cards | 4 |
+| fake e-challan link | 4 |
+| "sent by mistake, return it" | 4 |
+| loan offer you didn't apply for | 3 |
+| crypto / forex / trading app | 3 |
+| gas connection block | 3 |
+| government scheme with non-.gov.in link | 3 |
 
 ## Link checks
 
