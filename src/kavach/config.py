@@ -25,6 +25,8 @@ class Settings:
     ai_timeout_seconds: float
     scam_threshold: int
     suspicious_threshold: int
+    public_url: str | None = None
+    webhook_secret: str | None = None
 
     @property
     def ai_enabled(self) -> bool:
@@ -63,4 +65,7 @@ def load_settings() -> Settings:
         ai_timeout_seconds=float(os.getenv("KAVACH_AI_TIMEOUT", "20")),
         scam_threshold=int(os.getenv("KAVACH_SCAM_THRESHOLD", "6")),
         suspicious_threshold=int(os.getenv("KAVACH_SUSPICIOUS_THRESHOLD", "3")),
+        # Render sets RENDER_EXTERNAL_URL automatically.
+        public_url=os.getenv("PUBLIC_URL") or os.getenv("RENDER_EXTERNAL_URL") or None,
+        webhook_secret=os.getenv("TELEGRAM_WEBHOOK_SECRET") or None,
     )

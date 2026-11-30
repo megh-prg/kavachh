@@ -1,18 +1,68 @@
-"""HTTP API. Run: uvicorn kavach.api:app --reload"""
+"""HTTP API. Run: uvicorn kavach.api:app --reload
+
+If PUBLIC_URL (or Render's RENDER_EXTERNAL_URL) and TELEGRAM_BOT_TOKEN are set, the
+Telegram bot runs inside this app in webhook mode: Telegram POSTs updates to /telegram.
+"""
 
 from __future__ import annotations
 
+import hashlib
+import hmac
+import logging
+from contextlib import asynccontextmanager
 from functools import lru_cache
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from . import __version__
 from .checker import Checker
+from .config import load_settings
 from .models import CheckResult, Lang
 from .replies import format_reply
 
-app = FastAPI(title="Kavach", version=__version__, description="Is this message a scam?")
+log = logging.getLogger("kavach.api")
+
+
+@lru_cache
+def get_checker() -> Checker:
+    return Checker.from_settings()
+
+
+def webhook_secret(token: str, configured: str | None) -> str:
+    # Telegram allows A-Z, a-z, 0-9, _ and - in the secret.
+    return configured or hashlib.sha256(token.encode()).hexdigest()[:48]
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    settings = load_settings()
+    tg_app = None
+    if settings.telegram_bot_token and settings.public_url:
+        from telegram import Update
+
+        from .bot import build_application
+
+        logging.getLogger("httpx").setLevel(logging.WARNING)
+        tg_app = build_application(settings.telegram_bot_token, get_checker(), webhook=True)
+        secret = webhook_secret(settings.telegram_bot_token, settings.webhook_secret)
+        await tg_app.initialize()
+        await tg_app.start()
+        await tg_app.bot.set_webhook(
+            url=f"{settings.public_url.rstrip('/')}/telegram",
+            secret_token=secret,
+            allowed_updates=Update.ALL_TYPES,
+        )
+        app.state.webhook_secret = secret
+        log.info("Telegram webhook mode on (AI explanations: %s)", settings.ai_provider)
+    app.state.tg_app = tg_app
+    yield
+    if tg_app is not None:
+        await tg_app.stop()
+        await tg_app.shutdown()
+
+
+app = FastAPI(title="Kavach", version=__version__, description="Is this message a scam?", lifespan=lifespan)
 
 
 class CheckRequest(BaseModel):
@@ -23,11 +73,6 @@ class CheckRequest(BaseModel):
 class CheckResponse(CheckResult):
     verdict_label: str
     reply_text: str
-
-
-@lru_cache
-def get_checker() -> Checker:
-    return Checker.from_settings()
 
 
 @app.get("/health")
@@ -43,3 +88,25 @@ def check(req: CheckRequest, checker: Checker = Depends(get_checker)) -> CheckRe
         verdict_label=result.verdict.label,
         reply_text=format_reply(result),
     )
+
+
+@app.post("/telegram", include_in_schema=False)
+async def telegram_webhook(
+    request: Request,
+    x_telegram_bot_api_secret_token: str | None = Header(default=None),
+) -> dict[str, bool]:
+    tg_app = getattr(request.app.state, "tg_app", None)
+    if tg_app is None:
+        raise HTTPException(status_code=404)
+    expected = request.app.state.webhook_secret
+    if not x_telegram_bot_api_secret_token or not hmac.compare_digest(
+        x_telegram_bot_api_secret_token, expected
+    ):
+        raise HTTPException(status_code=403)
+
+    from telegram import Update
+
+    update = Update.de_json(await request.json(), tg_app.bot)
+    # Queue it and answer right away; the update is handled in the background.
+    await tg_app.update_queue.put(update)
+    return {"ok": True}

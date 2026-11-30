@@ -69,6 +69,18 @@ Or the API (docs at http://127.0.0.1:8000/docs):
 uvicorn kavach.api:app --reload
 ```
 
+## Deploy (Render, free tier)
+
+`render.yaml` describes the service. On render.com: New → Blueprint → pick this repo, then
+fill in `TELEGRAM_BOT_TOKEN` and `GROQ_API_KEY`. On startup the app registers a Telegram
+webhook at `<service url>/telegram`, so the bot runs inside the API process.
+
+The free tier sleeps after 15 minutes without traffic; the next Telegram message wakes it,
+so the first reply after a quiet period can take up to a minute.
+
+Note: running `python -m kavach.bot` locally (polling) removes the webhook. Redeploy or
+restart the Render service afterwards to register it again.
+
 ## Tests
 
 ```bash

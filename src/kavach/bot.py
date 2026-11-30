@@ -86,8 +86,12 @@ async def unsupported_media(update: Update, context: ContextTypes.DEFAULT_TYPE) 
     await update.effective_message.reply_text(NOT_SUPPORTED_YET[lang])
 
 
-def build_application(token: str, checker: Checker) -> Application:
-    app = Application.builder().token(token).build()
+def build_application(token: str, checker: Checker, webhook: bool = False) -> Application:
+    builder = Application.builder().token(token)
+    if webhook:
+        # updates are pushed to api.py instead of polled
+        builder = builder.updater(None)
+    app = builder.build()
     app.bot_data["checker"] = checker
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("help", help_cmd))
