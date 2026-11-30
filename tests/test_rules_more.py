@@ -65,3 +65,8 @@ def test_guide_payload(lang):
     assert len(payload["scams"]) == len(GUIDE)
     assert all(s["name"] and s["how"] and s["signs"] and s["todo"] for s in payload["scams"])
     assert len(payload["rules"]) >= 5
+
+
+def test_electricity_cut_hindi_kaat():
+    text = "प्रिय उपभोक्ता, आपका बिजली कनेक्शन आज रात 9:30 बजे काट दिया जाएगा। तुरंत संपर्क करें 9876543210"
+    assert "electricity_cut" in {s.id for s in rules.run(text)}

@@ -132,7 +132,7 @@ RULES: list[Rule] = [
         weight=4,
         match=[
             r"electricity|electric bill|bijli|बिजली|power supply|light bill",
-            r"disconnect|\bcut\b|\bkat|कट|\bband\b|बंद|suspend",
+            r"disconnect|\bcut\b|\bkaa?t|कट|काट|\bband\b|बंद|suspend",
         ],
         reason_en="Threatens to cut your electricity. Electricity boards don't send such messages "
         "asking you to call a personal number.",
