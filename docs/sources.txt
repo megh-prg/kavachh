@@ -201,3 +201,12 @@ Neon: free serverless PostgreSQL (for DATABASE_URL)
 https://neon.com/pricing
 SQLAlchemy 2.0 and psycopg 3
 https://docs.sqlalchemy.org/en/20/dialects/postgresql.html#module-sqlalchemy.dialects.postgresql.psycopg
+
+--- v0.2.1: LOAD TEST, CLIENT IP (checked 1 Dec 2026) ---
+Locust load testing
+https://docs.locust.io/en/stable/
+X-Forwarded-For can be set by the client; trust only what your own proxy adds
+https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Forwarded-For
+Render forwarding behaviour and Cloudflare client IP headers (community threads)
+https://feedback.render.com/features/p/send-the-correct-xforwardedfor
+https://community.render.com/t/c-clientip-always-returns-127-0-0-1/3086

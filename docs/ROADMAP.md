@@ -51,6 +51,9 @@ Constraints: free for users, cheap to run, no message storage by default.
 - [ ] Labelled dataset of real messages; compare rules, LLM and a small trained classifier
       (needs ~200+ real messages first: scikit-learn TF-IDF baseline, then IndicBERT / MuRIL)
 - [ ] Admin dashboard (checks per day, false alarms, top scam types)
+- [x] Load test (locust) and a scaling plan: [SCALING.md](SCALING.md)
+- [ ] Redis for rate limits and caches, so several instances can run behind a load balancer
+- [ ] Cache LLM answers by message hash (scam campaigns repeat the same text)
 - [ ] Error monitoring, always-on hosting
 - [ ] Privacy policy, automatic data deletion (DPDP Act)
 - [ ] Android app with a floating "check my screen" button (screenshot + spoken answer)

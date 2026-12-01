@@ -73,7 +73,9 @@ gets exactly the same rules and link checks as a typed message.
 | GET | `/`, `/guide`, `/stats` | web pages; `/docs` is the auto-generated API reference |
 
 Rate limits per IP: 30/min for `/check`, 10/min for `/transcribe` and `/check-image`,
-30/min for `/feedback`.
+30/min for `/feedback`. The client IP comes from `CF-Connecting-IP` (set by Cloudflare in front
+of Render), not from the client-controlled first `X-Forwarded-For` entry. Load-test numbers and
+the scaling plan are in [SCALING.md](SCALING.md).
 
 ## Scoring
 
@@ -240,6 +242,7 @@ Not stored: message text, links, phone numbers, IP addresses, Telegram user ids.
 | `PUBLIC_URL` / `RENDER_EXTERNAL_URL` | — | turns on Telegram webhook mode |
 | `TELEGRAM_WEBHOOK_SECRET` | derived | secret header for the webhook |
 | `KAVACH_SCAM_THRESHOLD`, `KAVACH_SUSPICIOUS_THRESHOLD` | 6, 3 | scoring |
+| `KAVACH_RATE_LIMITS` | `1` | `0` turns rate limits off (local load tests only) |
 
 ## Testing
 

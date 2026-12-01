@@ -53,7 +53,8 @@ text / share ────────────────┴─► rules + l
    returned.
 
 Walkthrough with a real example: [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md) ·
-Reference: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+Reference: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) ·
+Performance and scaling: [docs/SCALING.md](docs/SCALING.md)
 
 ## Scams covered
 
@@ -67,7 +68,7 @@ refunds · lottery / KBC · remote-access apps · malicious `.apk` files
 
 Python 3.12 · FastAPI · Pydantic · SQLAlchemy (SQLite / PostgreSQL) · httpx · python-telegram-bot ·
 Groq (LLM, Whisper speech-to-text, vision) · optional Anthropic Claude · RDAP · vanilla JS PWA with a
-service worker · pytest · ruff · GitHub Actions · Docker · Render
+service worker · pytest · locust · ruff · GitHub Actions · Docker · Render
 
 ## Run locally
 
@@ -94,6 +95,13 @@ python scripts/evaluate.py --verbose
 
 `evaluate.py` reports recall and false-alarm rate on `tests/data/samples.jsonl`. The samples are synthetic
 for now; collecting real messages is the next step for an honest accuracy number.
+
+## Performance
+
+Load-tested with locust on one worker (LLM off): **0 failures in 14k requests**, `/check` p95 of 42 ms
+at ~150 requests/s, and queueing starts around 300 requests/s. The rules themselves take 0.4 ms per
+message; the LLM (1.3–2 s) is the real bottleneck. Numbers, how to run it, and a plan for ~1M checks/day
+(Redis, LLM answer cache, queue): [docs/SCALING.md](docs/SCALING.md).
 
 ## Deploy
 
