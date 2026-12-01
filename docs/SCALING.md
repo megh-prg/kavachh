@@ -113,3 +113,7 @@ itself, and a test against the live site confirmed it: 33 requests with a differ
 address each never got a 429. `ratelimit.client_ip()` now prefers `CF-Connecting-IP`, which
 Cloudflare (in front of Render) overwrites with the real address. `X-Forwarded-For` is only a
 fallback. Covered by `tests/test_ratelimit.py`.
+
+Checked after deploying: the same 33 requests with made-up `X-Forwarded-For` addresses now get
+429 after the 30th. Requests that try to set `CF-Connecting-IP` themselves are rejected by
+Cloudflare with 403, so that header can't be faked either.
