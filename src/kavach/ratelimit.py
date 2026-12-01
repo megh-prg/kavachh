@@ -5,6 +5,7 @@ Good enough for a single free-tier instance; it resets on restart.
 
 from __future__ import annotations
 
+import os
 import time
 from collections import defaultdict, deque
 
@@ -29,7 +30,12 @@ class RateLimiter:
 
 
 def client_ip(request: Request) -> str:
-    # Render sits behind a proxy; the first X-Forwarded-For entry is the client.
+    # Render sits behind Cloudflare, which overwrites CF-Connecting-IP with the real address.
+    # X-Forwarded-For is only a fallback: its first entry is whatever the client sent, so
+    # trusting it alone let anyone skip the limits by changing the header.
+    cf = request.headers.get("cf-connecting-ip")
+    if cf:
+        return cf.strip()
     forwarded = request.headers.get("x-forwarded-for")
     if forwarded:
         return forwarded.split(",")[0].strip()
@@ -37,8 +43,11 @@ def client_ip(request: Request) -> str:
 
 
 def limit(limiter: RateLimiter):
+    # KAVACH_RATE_LIMITS=0 turns limits off, for local load tests only.
+    enabled = os.getenv("KAVACH_RATE_LIMITS", "1") != "0"
+
     def dependency(request: Request) -> None:
-        if not limiter.check(client_ip(request)):
+        if enabled and not limiter.check(client_ip(request)):
             raise HTTPException(status_code=429, detail="Too many requests, please wait a minute.")
 
     return dependency
