@@ -1,8 +1,8 @@
 # Roadmap
 
-Goal: anyone in India, including people who aren't comfortable typing or reading English,
+Goal: anyone, starting with people in India who aren't comfortable typing or reading English,
 can check a suspicious message without leaving WhatsApp, hear the answer in their language,
-and know what to do next.
+and know what to do next, with the right helplines for where they live.
 
 Constraints: free for users, cheap to run, no message storage by default.
 
@@ -13,6 +13,8 @@ Constraints: free for users, cheap to run, no message storage by default.
 - Telegram bot, FastAPI `/check`
 - Deployed on Render (webhook mode), CI on GitHub Actions
 - v0.2: screenshots, domain age and short links, stats and feedback, Telegram photos and voice notes
+- v0.3: five languages (en, hi, es, pt, fr), help for India, US, UK, Canada, Australia and Singapore,
+  rules for scams outside India, redesigned page with dark mode
 
 ## Phase 1: usable by normal people
 
@@ -33,7 +35,10 @@ Constraints: free for users, cheap to run, no message storage by default.
 - [ ] Google Safe Browsing / PhishTank lookup (needs an API key)
 - [x] Voice notes and photos in the Telegram bot
 - [ ] Voice notes shared from WhatsApp into the web app (share target for audio)
-- [ ] More languages: Marathi, Bengali, Tamil, Telugu, Gujarati
+- [x] Spanish, Portuguese and French (page, advice, help, LLM explanation)
+- [ ] More Indian languages: Marathi, Bengali, Tamil, Telugu, Gujarati
+- [ ] More countries: Philippines, Nigeria, Brazil, UAE, Germany (official helplines first)
+- [ ] Translate the scam guide and rule reasons beyond English and Hindi
 - [ ] Phone number reputation from user reports
 
 ## Phase 3: community

@@ -17,11 +17,11 @@ through the system step by step. This page is the reference.
           ┌──────────────┬───────┴───────┬──────────────────┐
           ▼              ▼               ▼                  ▼
       rules.py       links.py       netlinks.py        explainer (optional)
-   36 regex rules   offline URL    domain age (RDAP)   Groq or Claude, sees
+   41 regex rules   offline URL    domain age (RDAP)   Groq or Claude, sees
    en/hi/Hinglish   checks         short-link expand   masked text only
           └──────────────┴───────┬───────┴──────────────────┘
                                  ▼
-                  score → verdict, reasons, next steps
+   score → verdict, reasons, next steps, help for the user's country (regions.py)
                                  │
               ┌──────────────────┼────────────────────┐
               ▼                  ▼                    ▼
@@ -38,7 +38,7 @@ gets exactly the same rules and link checks as a typed message.
 | File | Purpose |
 |---|---|
 | `models.py` | `Verdict`, `Signal`, `CheckResult` |
-| `rules.py` | 36 regex rules, each with a weight, category and en/hi reasons |
+| `rules.py` | 41 regex rules, each with a weight, category and en/hi reasons |
 | `links.py` | URL extraction; offline checks: lookalike brand and gov domains, APK, IP, punycode, shorteners, cheap TLDs, http |
 | `netlinks.py` | online checks: domain age via RDAP, expanding short links; cached, short timeouts |
 | `privacy.py` | masks phone, Aadhaar, card, email and UPI IDs before anything goes to an LLM |
@@ -49,8 +49,9 @@ gets exactly the same rules and link checks as a typed message.
 | `speech.py` | speech-to-text (Groq Whisper) |
 | `vision.py` | reads the text out of a screenshot (Groq vision model) |
 | `store.py` | anonymous stats and feedback (SQLite or PostgreSQL via SQLAlchemy) |
-| `replies.py` | formats the result as a chat message, with next steps matched to the risk |
-| `scam_guide.py` | bilingual guide to 17 common scams, linked from results |
+| `replies.py` | formats the result as a chat message, with next steps matched to the risk and country |
+| `regions.py` | helplines and reporting sites per country, labels in five languages |
+| `scam_guide.py` | guide to 18 common scams (en/hi), linked from results; marks which happen everywhere |
 | `ratelimit.py` | per-IP sliding-window rate limits |
 | `web.py`, `static/` | web app (PWA), scam guide page, stats page, service worker |
 | `bot.py` | Telegram bot (long polling locally, webhook in production) |
@@ -61,12 +62,13 @@ gets exactly the same rules and link checks as a typed message.
 
 | Method | Path | What it does |
 |---|---|---|
-| POST | `/check` | `{"text", "lang"?, "source"?}` → verdict, reasons, advice, next steps, `check_id` |
-| POST | `/check-image` | multipart `image` (+ `lang`) → same as `/check`, plus `extracted_text` |
+| POST | `/check` | `{"text", "lang"?, "country"?, "source"?}` → verdict, reasons, advice, next steps, `help`, `check_id` |
+| POST | `/check-image` | multipart `image` (+ `lang`, `country`) → same as `/check`, plus `extracted_text` |
 | POST | `/transcribe` | multipart `audio` (+ `lang`) → `{"text"}` |
 | POST | `/feedback` | `{"check_id", "helpful"}` → saves the first vote for that check |
 | GET | `/api/stats` | counts for the last 30 days (verdicts, scam types, sources, feedback, per day) |
-| GET | `/api/guide` | scam guide data (`?lang=hi|en`) |
+| GET | `/api/guide` | scam guide data (`?lang=en|hi|es|pt|fr&country=IN`) |
+| GET | `/api/regions` | supported countries |
 | POST | `/share` | share-target fallback when the service worker isn't running |
 | POST | `/telegram` | Telegram webhook (checked with a secret header) |
 | GET | `/health` | status of Telegram, AI provider, link checks and stats |
@@ -99,18 +101,50 @@ returned as is.
 ### Risk topics
 
 Each signal maps to what the scammer is after: `money`, `credentials`, `identity` or
-`device`. These decide the "if you already responded" steps: call 1930 only for money or
-bank details, block the card if an OTP was shared, lock Aadhaar biometrics if Aadhaar/PAN
-was shared, uninstall and reset if an app was installed.
+`device`. These decide the "if you already responded" steps and which help links are shown:
+call 1930 only for money or bank details, block the card if an OTP was shared, lock Aadhaar
+biometrics if Aadhaar/PAN was shared, uninstall and reset if an app was installed.
+
+## Countries and languages
+
+The checks are the same everywhere. Two things depend on the user:
+
+- **Country** (`IN`, `US`, `GB`, `CA`, `AU`, `SG`, or `OTHER`) picks the help in
+  `regions.py`. Each entry is a call, web or tip item, optionally tied to risk topics, so
+  "Lost money? Call ..." only appears when money or bank details are at risk.
+
+  | Country | Help shown |
+  |---|---|
+  | India | 1930 (money), cybercrime.gov.in, Chakshu (sancharsaathi.gov.in) |
+  | United States | ReportFraud.ftc.gov, ic3.gov (money), forward texts to 7726 |
+  | United Kingdom | 0300 123 2040 (money), reportfraud.police.uk, forward texts to 7726 |
+  | Canada | Anti-Fraud Centre 1-888-495-8501 (money), online report, 7726 |
+  | Australia | Scamwatch, ReportCyber (money), IDCARE 1800 595 160 (ID or bank details) |
+  | Singapore | ScamShield helpline 1799, scamshield.gov.sg |
+  | Other | call your bank, then report to the police |
+
+  The "if you already responded" steps keep the India wording (1930, UPI, Aadhaar) for India
+  and use general wording elsewhere. The guide shows India-only scams and golden rules (UPI
+  PIN, digital arrest) only for India. The LLM is told the country, so it can name the right
+  agency or toll company.
+- **Language** (`en`, `hi`, `es`, `pt`, `fr`) is used for the page, default advice, help
+  labels and the LLM explanation. Rule reasons exist in English and Hindi; in the other
+  languages they come from the LLM, or fall back to English when it's off. The guide text
+  is English for es/pt/fr.
+
+The browser picks both from the timezone and `navigator.language` (Asia/Kolkata → India and
+Hindi) and remembers the user's choice. The API defaults to India, so the Telegram bot and
+existing clients behave as before.
 
 ## Rules
 
 | Rule | Weight |
 |---|---|
 | OTP / UPI PIN / CVV request | critical |
+| verification code request (es/pt/fr, "send me the code I sent you") | critical |
 | "digital arrest" | critical |
 | PIN or QR code to receive money | critical |
-| police / CBI / customs + arrest threat | 6 |
+| police / CBI / customs / IRS / HMRC + arrest threat | 6 |
 | sextortion (video blackmail) | 6 |
 | remote access app (AnyDesk, TeamViewer) | 5 |
 | APK download | 5 |
@@ -123,6 +157,10 @@ was shared, uninstall and reset if an app was installed.
 | Aadhaar / PAN request | 4 |
 | withdrawal fee / tax | 4 |
 | "army" buyer or landlord | 4 |
+| unpaid road toll (E-ZPass, FasTrak, ...) | 4 |
+| tech support / virus warning | 4 |
+| "Hi Mum, this is my new number" | 4 |
+| pay with gift cards / send the codes | 4 |
 | accept UPI collect request | 4 |
 | rent out your bank account / SIM | 4 |
 | boss impersonation + gift cards | 4 |
@@ -153,8 +191,8 @@ Offline (`links.py`, always on):
 
 | Check | Weight |
 |---|---|
-| brand name in domain but not an official domain (`sbi-kyc.xyz`) | 5 |
-| "gov" in domain but not `.gov.in` / `.nic.in` | 5 |
+| brand name in domain but not an official domain (`sbi-kyc.xyz`, `paypal-login.com`) | 5 |
+| "gov" in domain but not a real government ending (`.gov`, `.gov.in`, `.gov.uk`, `.gc.ca`, ...) | 5 |
 | `.apk` download | 5 |
 | raw IP address | 4 |
 | punycode (`xn--`) | 4 |
@@ -211,10 +249,11 @@ One table, `checks`:
 | `rules` | `link_cheap_tld,otp_pin_request,urgency` (rule ids only, no hosts) |
 | `scam_type` | `otp` (scam-guide id) |
 | `source` | `web`, `voice`, `image`, `telegram`, `api` |
-| `lang`, `ai_used` | `hi`, true |
+| `lang`, `country`, `ai_used` | `hi`, `IN`, true |
 | `vote` | +1, -1 or empty |
 
-Not stored: message text, links, phone numbers, IP addresses, Telegram user ids. A test
+Not stored: message text, links, phone numbers, IP addresses, Telegram user ids.
+Columns added after the first release (`country`) are added to an existing table on startup. A test
 (`test_message_text_is_not_stored`) checks the raw database file for the message text.
 
 ## Privacy

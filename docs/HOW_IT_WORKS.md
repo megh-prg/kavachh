@@ -81,6 +81,10 @@ asking for an OTP, would make it SCAM on its own.)
 page will show the 1930 helpline. An Aadhaar request would map to **identity** instead and
 show "lock your biometrics", not 1930.
 
+Which helpline depends on the country the page sent (`country: "IN"`, picked from the phone's
+timezone). `regions.py` holds the list: the same message checked from the UK would show
+"Lost money? Call 0300 123 2040", Report Fraud and "forward the text to 7726" instead.
+
 ## 7. The LLM explains it (optional)
 
 If `GROQ_API_KEY` is set, `explainer_groq.py` gets:
@@ -129,6 +133,8 @@ how many checks, which scam types, how many 👍/👎.
 | add an official bank domain | `links.py` → `OFFICIAL_DOMAINS` |
 | change what the LLM is told | `explainer.py` → `SYSTEM_PROMPT` |
 | change the "what to do" steps | `replies.py`, `checker.py` → `DEFAULT_ADVICE` |
+| add a country or helpline | `regions.py` (+ the list in `static/guide.js`) |
+| add a language | `models.py` → `Lang`, the tables in `app.js`, `replies.py`, `regions.py`, `checker.py` |
 | add a scam to the guide | `scam_guide.py` |
 | change the page | `static/index.html`, `static/app.js`, `static/style.css` |
 | add a Telegram command | `bot.py` |

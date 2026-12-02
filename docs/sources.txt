@@ -210,3 +210,26 @@ https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Forwarded-For
 Render forwarding behaviour and Cloudflare client IP headers (community threads)
 https://feedback.render.com/features/p/send-the-correct-xforwardedfor
 https://community.render.com/t/c-clientip-always-returns-127-0-0-1/3086
+
+--- v0.3: COUNTRIES AND HELPLINES (checked 2 Dec 2026) ---
+United States: report fraud to the FTC, forward scam texts to 7726
+https://consumer.ftc.gov/consumer-alerts/2023/06/have-you-been-getting-scammy-text-messages
+https://www.ftc.gov/system/files/ftc_gov/pdf/spotlight-top-text-scams.pdf
+https://about.att.com/pages/cyberaware/ni/blog/forward_7726
+https://www.ic3.gov
+United Kingdom: forward scam texts to 7726; Report Fraud (replaced Action Fraud), 0300 123 2040
+https://www.ofcom.org.uk/phones-and-broadband/scam-calls-and-messages/what-to-do-about-a-scam-call-text-or-message
+https://www.ncsc.gov.uk/collection/phishing-scams/report-scam-text-message
+https://www.reportfraud.police.uk/how-to-report-suspicious-activity/
+https://www.gov.uk/report-suspicious-emails-websites-phishing
+Canada: Canadian Anti-Fraud Centre, 1-888-495-8501
+https://antifraudcentre-centreantifraude.ca/index-eng.htm
+https://competition-bureau.canada.ca/en/node/369
+https://www.canada.ca/be-scam-smart
+Australia: Scamwatch, ReportCyber, IDCARE 1800 595 160
+https://www.scamwatch.gov.au/report-a-scam
+https://www.cyber.gov.au/report-and-recover/recover-from/scams
+https://www.servicesaustralia.gov.au/help-if-scam-or-identity-theft-has-affected-you
+Singapore: ScamShield helpline 1799 (24/7, to check if something is a scam)
+https://www.scamshield.gov.sg/check-for-scams/scamshield-helpline/
+https://www.scamshield.gov.sg/about-scamshield/what-is-scamshield/
