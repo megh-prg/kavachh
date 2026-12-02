@@ -1,0 +1,174 @@
+"""Countries, languages and scams outside India."""
+
+import re
+import sqlite3
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from kavach import links, regions, rules
+from kavach.api import app, get_checker
+from kavach.checker import Checker
+from kavach.models import Verdict
+from kavach.replies import format_reply, help_links, if_responded
+from kavach.scam_guide import guide_payload
+from kavach.store import Store
+
+from .test_checker import SETTINGS
+
+client = TestClient(app)
+STATIC = Path(__file__).resolve().parents[1] / "src" / "kavach" / "static"
+
+
+def fired(text: str) -> set[str]:
+    return {s.id for s in rules.run(text)}
+
+
+# ---- help by country ----
+
+
+def test_help_follows_country_and_risk():
+    money = regions.help_links("US", "en", ["money"])
+    assert [h["href"] for h in money] == ["https://reportfraud.ftc.gov", "https://www.ic3.gov", None]
+    # IC3 is for money lost online, so it's left out when only identity is at risk.
+    identity = regions.help_links("US", "en", ["identity"])
+    assert "https://www.ic3.gov" not in [h["href"] for h in identity]
+    # 1930 only when money or bank details are involved.
+    assert "tel:1930" in [h["href"] for h in regions.help_links("IN", "hi", ["credentials"])]
+    assert "tel:1930" not in [h["href"] for h in regions.help_links("IN", "hi", ["device"])]
+
+
+def test_unknown_country_gets_general_advice():
+    assert regions.normalize("de") == "OTHER"
+    assert regions.normalize("gb") == "GB"
+    (tip,) = regions.help_links("XX", "es", ["money"])
+    assert tip["kind"] == "tip" and "banco" in tip["label"]
+
+
+@pytest.mark.parametrize("lang", ["en", "hi", "es", "pt", "fr"])
+def test_every_label_exists_in_every_language(lang):
+    for code in regions.REGIONS:
+        for h in regions.help_links(code, lang, ["money", "credentials", "identity", "device"]):
+            assert h["label"] and "{" not in h["label"]
+
+
+def test_india_keeps_1930_wording_elsewhere_gets_bank_first():
+    checker = Checker(SETTINGS)
+    text = "Send Rs 5000 urgently, I had an accident and I'm in hospital. Don't tell anyone."
+    india = checker.check(text, "en", "IN")
+    uk = checker.check(text, "en", "GB")
+    assert any("1930" in s for s in if_responded(india))
+    assert not any("1930" in s for s in if_responded(uk))
+    assert "0300 123 2040" in format_reply(uk)
+    assert help_links(checker.check("hello, see you at 5", "en", "GB")) == []
+
+
+def test_check_api_takes_country_and_returns_help():
+    app.dependency_overrides[get_checker] = lambda: Checker(SETTINGS)
+    try:
+        r = client.post("/check", json={"text": "Hi mum, this is my new number, I dropped my phone",
+                                         "lang": "fr", "country": "CA"})
+    finally:
+        app.dependency_overrides.clear()
+    assert r.status_code == 200
+    data = r.json()
+    assert data["country"] == "CA" and data["language"] == "fr"
+    assert data["help"][0]["href"] == "tel:+18884958501"
+    assert data["help"][0]["label"].startswith("Vous avez perdu")
+    assert data["advice"][0].startswith("Ne répondez pas")
+
+
+def test_regions_endpoint_matches_the_page():
+    codes = [r["code"] for r in client.get("/api/regions").json()]
+    assert codes == list(regions.REGIONS)
+    js = (STATIC / "guide.js").read_text(encoding="utf-8")
+    assert re.findall(r'\["([A-Z]+)", "', js) == codes
+
+
+# ---- rules outside India ----
+
+
+@pytest.mark.parametrize(
+    ("text", "rule"),
+    [
+        ("E-ZPass: unpaid toll of $4.15. Pay today to avoid a late fee", "toll_unpaid"),
+        ("Microsoft Security: your PC is infected with a virus", "tech_support"),
+        ("Hi Mum, it's me. Lost my phone, this is my new number", "hi_mum"),
+        ("Pay the fine with Apple gift cards and send the codes", "gift_card_payment"),
+        ("Dime el código que te llegó por SMS", "otp_request_intl"),
+        ("Me passa o código de 6 dígitos que chegou", "otp_request_intl"),
+        ("Merci de nous communiquer le code reçu par SMS", "otp_request_intl"),
+        ("I sent you a code by mistake, please send it to me", "otp_request_intl"),
+        ("This is the IRS. A warrant has been issued for your arrest", "authority_threat"),
+        ("Correios: sua encomenda está retida na alfândega", "parcel_customs"),
+    ],
+)
+def test_international_scams(text, rule):
+    assert rule in fired(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Your code is 123456. Never share it with anyone.",
+        "Tu código es 123456. No lo compartas con nadie.",
+        "Seu código é 123456. Não informe a ninguém.",
+        "Votre code est 123456. Ne le communiquez jamais.",
+        "Call our toll-free number to pay your balance.",
+        "Thanks for the gift card, mum!",
+    ],
+)
+def test_normal_messages_stay_quiet(text):
+    assert Checker(SETTINGS).check(text, "en", "US").verdict == Verdict.NO_RED_FLAGS
+
+
+# ---- links ----
+
+
+@pytest.mark.parametrize("host", ["irs.gov", "www.gov.uk", "gov.uk", "service.gov.au", "canada.gc.ca", "uidai.gov.in"])
+def test_real_government_sites_are_not_flagged(host):
+    assert links.is_official_gov(host)
+    assert not any(s.id.startswith("link_fake_gov") for s in links.check_url(f"https://{host}/x"))
+
+
+@pytest.mark.parametrize("url", ["http://hmrc-gov-refund.uk.com/claim", "https://irs-gov.help/pay", "gov-uk.top/tax"])
+def test_fake_government_sites_are_flagged(url):
+    assert any(s.id.startswith("link_fake_gov") for s in links.run(url))
+
+
+def test_global_brand_lookalikes():
+    ids = {s.id.split(":")[0] for s in links.run("https://paypal-secure-login.com/verify")}
+    assert "link_lookalike" in ids
+    assert not links.run("https://www.paypal.com/signin")
+    assert not links.run("https://www.amazon.co.uk/orders")
+
+
+# ---- guide and storage ----
+
+
+def test_golden_rules_depend_on_country():
+    india = " ".join(guide_payload("en", "IN")["rules"])
+    abroad = " ".join(guide_payload("en", "US")["rules"])
+    assert "1930" in india and "UPI" in india
+    assert "1930" not in abroad and "UPI" not in abroad and "gift cards" in abroad
+    scams = guide_payload("en", "US")["scams"]
+    assert {s["id"] for s in scams if s["everywhere"]} >= {"otp", "toll", "parcel", "remote_access"}
+
+
+def test_country_is_stored_and_old_databases_get_the_column(tmp_path):
+    db = tmp_path / "old.db"
+    # A v0.2 database without the country column.
+    con = sqlite3.connect(db)
+    con.execute(
+        "CREATE TABLE checks (id VARCHAR(36) PRIMARY KEY, created_at DATETIME NOT NULL, verdict VARCHAR(16) "
+        "NOT NULL, score INTEGER NOT NULL, rules VARCHAR(500) NOT NULL, scam_type VARCHAR(40), source "
+        "VARCHAR(16) NOT NULL, lang VARCHAR(2) NOT NULL, ai_used BOOLEAN NOT NULL, vote INTEGER)"
+    )
+    con.commit()
+    con.close()
+
+    store = Store(f"sqlite:///{db}")
+    result = Checker(SETTINGS).check("Your E-ZPass toll is unpaid, pay now", "en", "US")
+    assert store.record(result, "web", "toll")
+    assert store.stats()["by_country"] == {"US": 1}

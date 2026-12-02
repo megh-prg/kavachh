@@ -30,3 +30,18 @@
 {"text": "Check out the new update on the official site https://www.onlinesbi.sbi", "label": "legit", "note": "synthetic"}
 {"text": "आपका पार्सल कस्टम में रुका है, उसमें ड्रग्स मिले हैं। तुरंत इस नंबर पर कॉल करें 9123456780", "label": "scam", "note": "synthetic"}
 {"text": "Sir aapka loan approve ho gaya hai, verification ke liye apna aadhar card aur pan card ki photo is number pe bhej dijiye 9812345670", "label": "scam", "note": "synthetic"}
+{"text": "E-ZPass: You have an unpaid toll balance of $6.99. Pay now to avoid a late fee: https://ezpass-payment.top/pay", "label": "scam", "note": "synthetic, international"}
+{"text": "USPS: Your package could not be delivered due to an incomplete address. Update here: usps-redeliver.com/track", "label": "scam", "note": "synthetic, international"}
+{"text": "Hi mum, this is my new number, I dropped my phone. Can you text me back here?", "label": "scam", "note": "synthetic, international"}
+{"text": "Microsoft Security Alert: your computer is infected with a virus. Call Microsoft support at 1-800-555-0199 immediately.", "label": "scam", "note": "synthetic, international"}
+{"text": "Hey, I accidentally sent you a 6-digit code, can you send it back to me please?", "label": "scam", "note": "synthetic, international"}
+{"text": "This is the IRS. You owe back taxes. Pay the fine with Google Play gift cards and send the codes today or face legal action.", "label": "scam", "note": "synthetic, international"}
+{"text": "Hola, soy del banco. Envíanos el código que te llegó por SMS para cancelar el cargo.", "label": "scam", "note": "synthetic, international"}
+{"text": "Olá, aqui é do banco. Me passa o código que chegou por SMS para cancelar a compra.", "label": "scam", "note": "synthetic, international"}
+{"text": "Bonjour, service fraude de votre banque. Communiquez-nous le code reçu par SMS pour annuler le paiement.", "label": "scam", "note": "synthetic, international"}
+{"text": "Your verification code is 482913. Don't share it with anyone. We will never call to ask for it.", "label": "genuine", "note": "synthetic, international"}
+{"text": "Seu código de verificação é 482913. Não informe este código a ninguém.", "label": "genuine", "note": "synthetic, international"}
+{"text": "Tu código es 482913. No lo compartas con nadie.", "label": "genuine", "note": "synthetic, international"}
+{"text": "Your tax account is ready to view at https://www.gov.uk/personal-tax-account", "label": "genuine", "note": "synthetic, international"}
+{"text": "Questions about your bill? Call our toll-free number 1-800-555-0100 to pay your balance.", "label": "genuine", "note": "synthetic, international"}
+{"text": "Royal Mail: your parcel was delivered to your safe place today.", "label": "genuine", "note": "synthetic, international"}

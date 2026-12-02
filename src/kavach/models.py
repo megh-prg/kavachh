@@ -7,7 +7,10 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-Lang = Literal["en", "hi"]
+# Languages the app answers in. Rule reasons exist in en and hi; for other languages the
+# LLM writes the explanation, and without it the reasons fall back to English.
+Lang = Literal["en", "hi", "es", "pt", "fr"]
+LANGS: tuple[str, ...] = ("en", "hi", "es", "pt", "fr")
 
 
 class Verdict(IntEnum):
@@ -47,4 +50,6 @@ class CheckResult(BaseModel):
     scam_type: str | None = None
     risk_topics: list[RiskTopic] = Field(default_factory=list)
     language: Lang = "en"
+    # ISO country code; decides which helplines and reporting sites are shown.
+    country: str = "IN"
     ai_used: bool = False

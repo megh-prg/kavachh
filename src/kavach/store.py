@@ -1,7 +1,7 @@
 """Anonymous stats and feedback.
 
 What is stored per check: a random id, time, verdict, score, which rules fired, the matching
-scam-guide entry, where it came from (web, voice, screenshot, telegram), language, and later
+scam-guide entry, where it came from (web, voice, screenshot, telegram), language, country, and later
 the user's thumbs up/down. The message text, links, numbers and IP addresses are NOT stored.
 
 Works with SQLite (local) or PostgreSQL (e.g. a free Neon database) via DATABASE_URL.
@@ -24,7 +24,9 @@ from sqlalchemy import (
     Table,
     create_engine,
     func,
+    inspect,
     select,
+    text,
     update,
 )
 from sqlalchemy.exc import SQLAlchemyError
@@ -47,6 +49,7 @@ checks = Table(
     Column("scam_type", String(40)),
     Column("source", String(16), nullable=False),
     Column("lang", String(2), nullable=False),
+    Column("country", String(8)),
     Column("ai_used", Boolean, nullable=False, default=False),
     # +1 helpful, -1 wrong, NULL no answer
     Column("vote", Integer),
@@ -65,6 +68,14 @@ class Store:
     def __init__(self, url: str):
         self.engine = create_engine(_engine_url(url), pool_pre_ping=True)
         metadata.create_all(self.engine)
+        self._add_missing_columns()
+
+    def _add_missing_columns(self) -> None:
+        # create_all doesn't change existing tables; add columns introduced after v0.2.
+        have = {c["name"] for c in inspect(self.engine).get_columns("checks")}
+        with self.engine.begin() as conn:
+            if "country" not in have:
+                conn.execute(text("ALTER TABLE checks ADD COLUMN country VARCHAR(8)"))
 
     def record(self, result: CheckResult, source: Source, scam_type: str | None) -> str | None:
         check_id = str(uuid.uuid4())
@@ -80,6 +91,7 @@ class Store:
                     scam_type=scam_type,
                     source=source,
                     lang=result.language,
+                    country=result.country,
                     ai_used=result.ai_used,
                 ))
         except SQLAlchemyError as e:
@@ -122,6 +134,7 @@ class Store:
                 "by_verdict": grouped(checks.c.verdict),
                 "by_scam_type": grouped(checks.c.scam_type),
                 "by_source": grouped(checks.c.source),
+                "by_country": grouped(checks.c.country),
                 "feedback": {
                     "helpful": conn.scalar(select(func.count()).where(recent, checks.c.vote == 1)) or 0,
                     "wrong": conn.scalar(select(func.count()).where(recent, checks.c.vote == -1)) or 0,

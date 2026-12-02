@@ -97,12 +97,14 @@ RULES: list[Rule] = [
         weight=6,
         match=[
             r"\b(cbi|crime branch|narcotics|ncb|customs officer|enforcement directorate|cyber cell"
-            r"|mumbai police|delhi police|police officer|ips officer)\b|पुलिस|सीबीआई",
+            r"|mumbai police|delhi police|police officer|ips officer|irs|hmrc|fbi|interpol"
+            r"|social security administration|internal revenue service|canada revenue agency)\b"
+            r"|पुलिस|सीबीआई",
             r"arrest|warrant|\bfir\b|money laundering|case (is )?(registered|filed)|video call"
-            r"|skype|गिरफ्तार|वारंट",
+            r"|skype|lawsuit|legal action|suspend(ed)? your (ssn|social security)|गिरफ्तार|वारंट",
         ],
-        reason_en="Someone claims to be police / CBI / customs and threatens arrest. Real officers "
-        "send written notices, they do not threaten you on calls or chats.",
+        reason_en="Someone claims to be police, a tax agency or customs and threatens arrest or legal "
+        "action. Real officers send written notices, they do not threaten you on calls or chats.",
         reason_hi="कोई पुलिस / CBI / कस्टम बनकर गिरफ्तारी की धमकी दे रहा है। असली अधिकारी फ़ोन पर धमकी नहीं देते।",
     ),
     Rule(
@@ -143,9 +145,11 @@ RULES: list[Rule] = [
         category="parcel",
         weight=4,
         match=[
-            r"parcel|courier|package|fedex|dhl|blue ?dart|india post|पार्सल|कूरियर",
+            r"parcel|courier|package|fedex|dhl|blue ?dart|india post|\busps\b|royal mail|canada post"
+            r"|australia post|auspost|\bevri\b|paquete|encomenda|correios|colis|पार्सल|कूरियर",
             r"held|seized|stuck|customs|drugs|illegal|contraband|address (is )?(incomplete|wrong)"
-            r"|re-?deliver|undeliver|रोका|रुका|जब्त|ज़ब्त|कस्टम|ड्रग्स|अवैध",
+            r"|re-?deliver|undeliver|could not be delivered|retenid|retid|aduana|alf[aâ]ndega|douane"
+            r"|रोका|रुका|जब्त|ज़ब्त|कस्टम|ड्रग्स|अवैध",
         ],
         reason_en="Claims a parcel is stuck or seized. This is a common scam to scare you or make "
         "you pay a fake fee.",
@@ -423,6 +427,85 @@ RULES: list[Rule] = [
         reason_hi="कहा जा रहा है कि गलती से पैसे भेज दिए, वापस करो। SMS नहीं, अपना बैंक ऐप देखें।",
     ),
     # weak signals
+    # Common outside India (US, UK, Canada, Australia, Europe, Latin America).
+    Rule(
+        id="otp_request_intl",
+        category="credentials",
+        weight=10,
+        critical=True,
+        match=[
+            r"\b(comp[aá]rte(lo|nos)?|env[ií]a(lo|nos|me)?|d[ií](me|nos)|proporciona|ind[ií]ca(nos|me)"
+            r"|compartilhe|envie|informe|me passa|passe|partage[zr]?|envoie[zr]?|communique[zr]?|donne[zr]?)\b"
+            r"\W+(?:\w+\W+){0,4}(c[oó]digo|contrase[nñ]a|clave|senha|token|\bpin\b|cvv|code|mot de passe)"
+            # English: the WhatsApp/account takeover "send me the code I sent you" message.
+            r"|\b(send|share|forward|tell|give|read)\b\W+(?:\w+\W+){0,4}((verification|security|login|whatsapp"
+            r"|one[- ]time|6[- ]digit) code|code (i|we) (just )?sent)"
+            r"|(sent|texted) you a\W+(?:[\w-]+\W+){0,3}code\b.{0,80}\b(send|forward|share|tell)\b",
+        ],
+        unless=[
+            r"\bno (lo |la |le )?(compartas|env[ií]es|digas)|nunca|nadie|n[aã]o (compartilhe|passe|envie|informe)"
+            r"|ningu[eé]m|ne (le |la )?(partagez|communiquez|donnez)|jamais|personne"
+            r"|(do not|don't|dont|never|not to)\s+(?:\w+\s+){0,3}(share|disclose|tell|give|send|forward)",
+        ],
+        reason_en="Asks for a verification code, PIN or password. No bank, company or official ever "
+        "asks for these.",
+        reason_hi="आपसे वेरिफ़िकेशन कोड, PIN या पासवर्ड माँगा जा रहा है। कोई बैंक या अधिकारी कभी यह नहीं माँगता।",
+    ),
+    Rule(
+        id="toll_unpaid",
+        category="toll",
+        weight=4,
+        match=[
+            r"\btolls?\b(?![- ]?free)|e-?z ?pass|fastrak|sunpass|txtag|peach pass|i-?pass|toll road|peaje|p[eé]dagio",
+            r"unpaid|outstanding|overdue|balance due|late fee|penalt|pay (now|today|your)|suspend|pendiente"
+            r"|pagar|vencid|pendente",
+        ],
+        reason_en="Says you owe an unpaid road toll. Toll agencies don't text links to pay; this is one "
+        "of the most common scam texts.",
+        reason_hi="कहा जा रहा है कि आपका टोल बकाया है। टोल एजेंसियाँ भुगतान के लिंक SMS से नहीं भेजतीं।",
+    ),
+    Rule(
+        id="tech_support",
+        category="remote_access",
+        weight=4,
+        match=[
+            r"(microsoft|windows|apple|icloud|norton|mcafee|geek squad|amazon|paypal)\W+(?:\w+\W+){0,2}"
+            r"(support|security|technician|help ?desk|team|department)|tech(nical)? support",
+            r"virus|malware|hack(ed|ers?)|infected|compromised|locked|suspicious (login|activity|sign-?in)"
+            r"|unauthori[sz]ed",
+        ],
+        reason_en="Claims to be tech support warning about a virus, hacking or a locked account. Real "
+        "companies don't contact you like this.",
+        reason_hi="टेक सपोर्ट बनकर वायरस, हैकिंग या अकाउंट लॉक की बात की जा रही है। असली कंपनियाँ ऐसे संपर्क नहीं करतीं।",
+    ),
+    Rule(
+        id="hi_mum",
+        category="family",
+        weight=4,
+        match=[
+            r"\b(hi|hey|hello|hola|oi|ol[aá]|coucou|salut)\W+(mum|mom|mam|mama|mamá|mãe|mae|maman|dad|papa"
+            r"|papá|pai|ma|mummy)\b",
+            r"new (number|phone)|lost my phone|(broke|dropped|smashed) my phone|phone (is )?(broken|dead"
+            r"|lost)|can'?t (call|talk)|n[uú]mero nuevo|nuevo n[uú]mero|n[uú]mero novo|nouveau num[eé]ro",
+        ],
+        reason_en="A 'Hi Mum/Dad, this is my new number' message. Scammers pretend to be your child and "
+        "soon ask for money.",
+        reason_hi="'हाय मम्मी/पापा, यह मेरा नया नंबर है' वाला मैसेज। ठग आपका बच्चा बनकर जल्द पैसे माँगते हैं।",
+    ),
+    Rule(
+        id="gift_card_payment",
+        category="gift_card",
+        weight=4,
+        match=[
+            r"gift ?cards?|itunes card|apple card|google play card|steam card|tarjeta(s)? de regalo"
+            r"|cart[aã]o(-| )presente|carte(s)? cadeau",
+            r"send (me )?(the )?(codes?|numbers?|photos?|pictures?|pics?)|scratch|(pay|settle) (the |your )?"
+            r"(fine|fee|bill|tax|debt)|c[oó]digos?|photo",
+        ],
+        reason_en="Asks you to pay with gift cards or send the card codes. Only scammers ask for payment "
+        "this way.",
+        reason_hi="गिफ़्ट कार्ड से भुगतान या कार्ड के कोड भेजने को कहा जा रहा है। ऐसा सिर्फ़ ठग करते हैं।",
+    ),
     Rule(
         id="urgency",
         category="pressure",

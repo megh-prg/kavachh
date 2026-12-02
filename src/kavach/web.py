@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import FileResponse
 
 from .models import Lang
@@ -41,8 +41,8 @@ def stats_page() -> FileResponse:
 
 
 @router.get("/api/guide")
-def guide_data(lang: Lang = "en") -> dict:
-    return guide_payload(lang)
+def guide_data(lang: Lang = "en", country: str = Query(default="IN", max_length=8)) -> dict:
+    return guide_payload(lang, country)
 
 
 @router.get("/manifest.webmanifest")

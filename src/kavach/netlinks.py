@@ -49,7 +49,7 @@ def registrable_domain(host: str) -> str:
 
 
 def _is_trusted(domain: str) -> bool:
-    if domain in _SKIP or domain.endswith((".gov.in", ".nic.in")) or domain in ("gov.in", "nic.in"):
+    if domain in _SKIP or links.is_official_gov(domain) or domain in ("gov.in", "nic.in"):
         return True
     return any(
         links._is_under(domain, d) for _, official in links.OFFICIAL_DOMAINS.values() for d in official

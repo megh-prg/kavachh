@@ -10,6 +10,7 @@ from .models import Signal
 _TLDS = (
     "com|in|net|org|info|xyz|top|click|live|shop|online|site|icu|buzz|cfd|sbs|rest|monster"
     "|cyou|vip|win|bid|loan|work|link|app|io|co|me|ly|gl|gd|to|sbi|bank|gov|nic|biz|club"
+    "|uk|ca|au|sg|br|mx|es|fr|de|ae|ph|ng|ke|za|mil"
 )
 _URL_RE = re.compile(
     rf"(?i)\b(?:https?://[^\s<>\"']+|www\.[^\s<>\"']+"
@@ -35,7 +36,32 @@ OFFICIAL_DOMAINS: dict[str, tuple[str, list[str]]] = {
     "kotak": ("Kotak Bank", ["kotak.com", "kotak.bank.in"]),
     "paytm": ("Paytm", ["paytm.com", "paytmbank.com"]),
     "phonepe": ("PhonePe", ["phonepe.com"]),
-    "amazon": ("Amazon", ["amazon.in", "amazon.com"]),
+    "amazon": ("Amazon", [
+        "amazon.in", "amazon.com", "amazon.co.uk", "amazon.ca", "amazon.com.au", "amazon.de", "amazon.fr",
+        "amazon.es", "amazon.it", "amazon.com.br", "amazon.com.mx", "amazon.sg", "amazon.ae", "amazon.co.jp",
+        "amazonaws.com",
+    ]),
+    "paypal": ("PayPal", ["paypal.com", "paypal.me"]),
+    "apple": ("Apple", ["apple.com", "icloud.com"]),
+    "icloud": ("Apple iCloud", ["icloud.com", "apple.com"]),
+    "microsoft": ("Microsoft", ["microsoft.com", "live.com", "office.com", "microsoftonline.com"]),
+    "netflix": ("Netflix", ["netflix.com"]),
+    "whatsapp": ("WhatsApp", ["whatsapp.com", "whatsapp.net"]),
+    "facebook": ("Facebook", ["facebook.com", "fb.com"]),
+    "instagram": ("Instagram", ["instagram.com"]),
+    "usps": ("USPS", ["usps.com", "usps.gov"]),
+    "royalmail": ("Royal Mail", ["royalmail.com"]),
+    "fedex": ("FedEx", ["fedex.com"]),
+    "dhl": ("DHL", ["dhl.com", "dhl.de", "dhl.co.uk", "dhl.fr", "dhl.es"]),
+    "canadapost": ("Canada Post", ["canadapost.ca", "canadapost-postescanada.ca"]),
+    "auspost": ("Australia Post", ["auspost.com.au"]),
+    "correios": ("Correios", ["correios.com.br"]),
+    "wellsfargo": ("Wells Fargo", ["wellsfargo.com"]),
+    "bankofamerica": ("Bank of America", ["bankofamerica.com"]),
+    "hsbc": ("HSBC", ["hsbc.com", "hsbc.co.uk", "hsbc.co.in", "hsbc.ca", "hsbc.com.au", "hsbc.com.sg"]),
+    "barclays": ("Barclays", ["barclays.co.uk", "barclays.com", "barclays.in"]),
+    "coinbase": ("Coinbase", ["coinbase.com"]),
+    "binance": ("Binance", ["binance.com"]),
     "flipkart": ("Flipkart", ["flipkart.com"]),
     "irctc": ("IRCTC", ["irctc.co.in"]),
     "indiapost": ("India Post", ["indiapost.gov.in"]),
@@ -69,6 +95,15 @@ def _is_under(host: str, domain: str) -> bool:
     return host == domain or host.endswith("." + domain)
 
 
+# Government domains that only governments can register: .gov (US), .gov.<country> (.gov.in,
+# .gov.uk, .gov.au, .gov.sg, .gov.br, ...), .gob.<country>, .gouv.fr, .gc.ca, .nic.in, .mil.
+_OFFICIAL_GOV = re.compile(r"\.(gov|mil)$|(^|\.)(gov|gob|gouv|govt)\.[a-z]{2}$|(^|\.)nic\.in$|(^|\.)gc\.ca$")
+
+
+def is_official_gov(host: str) -> bool:
+    return _OFFICIAL_GOV.search(host) is not None
+
+
 def _signal(id_: str, weight: int, en: str, hi: str) -> Signal:
     return Signal(id=id_, category="link", weight=weight, reason_en=en, reason_hi=hi)
 
@@ -88,13 +123,11 @@ def check_url(url: str) -> list[Signal]:
             ))
             break
 
-    if re.search(r"(^|[.-])govt?([.-]|$)", host) and not (
-        host.endswith(".gov.in") or host.endswith(".nic.in")
-    ):
+    if re.search(r"(^|[.-])(govt?|gob|gouv)([.-]|$)", host) and not is_official_gov(host):
         out.append(_signal(
             f"link_fake_gov:{host}", 5,
-            f"The link '{host}' pretends to be a government site. Real Indian government sites "
-            "end in .gov.in or .nic.in.",
+            f"The link '{host}' pretends to be a government site. Real government sites end in an "
+            "official ending like .gov.in, .nic.in, .gov or .gov.uk.",
             f"लिंक '{host}' सरकारी होने का दिखावा करता है। असली सरकारी साइट .gov.in या .nic.in पर खत्म होती है।",
         ))
 

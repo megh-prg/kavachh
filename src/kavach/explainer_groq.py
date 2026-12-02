@@ -30,13 +30,15 @@ class GroqExplainer:
         self._client = client or groq.Groq(api_key=api_key, timeout=timeout, max_retries=1)
         self._model = model
 
-    def explain(self, masked_text: str, signals: list[Signal], lang: Lang) -> AIAnalysis | None:
+    def explain(
+        self, masked_text: str, signals: list[Signal], lang: Lang, country: str = "IN"
+    ) -> AIAnalysis | None:
         try:
             response = self._client.chat.completions.create(
                 model=self._model,
                 messages=[
                     {"role": "system", "content": SYSTEM_PROMPT + JSON_INSTRUCTIONS},
-                    {"role": "user", "content": build_user_prompt(masked_text, signals, lang)},
+                    {"role": "user", "content": build_user_prompt(masked_text, signals, lang, country)},
                 ],
                 response_format={"type": "json_object"},
                 temperature=0.2,

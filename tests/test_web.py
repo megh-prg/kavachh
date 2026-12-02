@@ -102,7 +102,7 @@ def test_guide_page_and_data():
     en = client.get("/api/guide", params={"lang": "en"}).json()
     assert len(hi["scams"]) == len(en["scams"]) >= 15
     assert any(s["common"] for s in en["scams"])
-    assert client.get("/api/guide", params={"lang": "fr"}).status_code == 422
+    assert client.get("/api/guide", params={"lang": "de"}).status_code == 422
 
 
 def test_check_links_to_guide():

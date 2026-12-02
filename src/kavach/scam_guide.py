@@ -1,4 +1,7 @@
-"""Plain-language guide to common scams in India, in English and Hindi.
+"""Plain-language guide to common scams, in English and Hindi.
+
+Most entries are about India. Those in EVERYWHERE happen in most countries and are the ones
+shown to users outside India. Other languages get the English text.
 
 Used by the /guide page and to link a check result to "how this scam works".
 Keep entries short and practical; sources are listed in docs/sources.txt.
@@ -38,7 +41,14 @@ class ScamType:
             "signs": [s.get(lang) for s in self.signs],
             "todo": [t.get(lang) for t in self.todo],
             "common": self.common,
+            "everywhere": self.id in EVERYWHERE,
         }
+
+
+EVERYWHERE = {
+    "investment", "apk", "otp", "parcel", "job", "sextortion", "impersonation", "remote_access",
+    "lottery", "toll",
+}
 
 
 T = Text
@@ -140,7 +150,7 @@ GUIDE: list[ScamType] = [
         ),
         signs=(T("Anyone asking for an OTP, PIN, CVV or password", "कोई भी OTP, PIN, CVV या पासवर्ड माँगे"),),
         todo=(T("Never share an OTP with anyone, not even 'bank staff'", "OTP किसी को न बताएं, 'बैंक वाले' को भी नहीं"),),
-        rules=("otp_pin_request", "credentials_form"),
+        rules=("otp_pin_request", "otp_request_intl", "credentials_form"),
         common=True,
     ),
     ScamType(
@@ -267,7 +277,7 @@ GUIDE: list[ScamType] = [
         ),
         signs=(T("'This is my new number'", "'यह मेरा नया नंबर है'"), T("Urgent money or gift cards", "तुरंत पैसे या गिफ़्ट कार्ड")),
         todo=(T("Call the person on their old number before doing anything", "कुछ भी करने से पहले उनके पुराने नंबर पर कॉल करें"),),
-        rules=("new_number", "family_emergency", "boss_impersonation"),
+        rules=("new_number", "family_emergency", "boss_impersonation", "hi_mum", "gift_card_payment"),
     ),
     ScamType(
         id="govt_scheme",
@@ -309,7 +319,7 @@ GUIDE: list[ScamType] = [
         ),
         signs=(T("Asked to install AnyDesk, TeamViewer or similar", "AnyDesk, TeamViewer जैसा ऐप डालने को कहा जाए"),),
         todo=(T("Get helpline numbers only from the company's official app or website", "हेल्पलाइन नंबर सिर्फ़ कंपनी के ऐप या वेबसाइट से लें"),),
-        rules=("remote_access_app",),
+        rules=("remote_access_app", "tech_support"),
     ),
     ScamType(
         id="lottery",
@@ -324,21 +334,48 @@ GUIDE: list[ScamType] = [
         todo=(T("Real prizes never ask you to pay first", "असली इनाम में पहले पैसे नहीं माँगे जाते"),),
         rules=("lottery_prize",),
     ),
+    ScamType(
+        id="toll",
+        name=T("Unpaid toll and delivery-fee texts", "बकाया टोल और डिलीवरी फ़ीस वाले SMS"),
+        how=T(
+            "A text says you owe a small road toll, or a delivery fee for a parcel, and links to a payment page. "
+            "The page steals your card details; the small amount is only bait. Very common in the US, UK, "
+            "Canada and Australia.",
+            "SMS में लिखा होता है कि आपका छोटा-सा टोल या पार्सल की डिलीवरी फ़ीस बकाया है, साथ में भुगतान का लिंक। वह पेज आपके "
+            "कार्ड की जानकारी चुरा लेता है; छोटी रकम सिर्फ़ चारा है।",
+        ),
+        signs=(
+            T("Small amount, a 'late fee' threat and a link", "छोटी रकम, 'लेट फ़ीस' की धमकी और एक लिंक"),
+            T("Link that isn't the toll agency's or courier's real website", "लिंक जो टोल एजेंसी या कूरियर की असली वेबसाइट नहीं है"),
+        ),
+        todo=(
+            T("Check your account only on the official website or app you already use", "अपना खाता सिर्फ़ उसी आधिकारिक वेबसाइट या ऐप पर देखें जो आप पहले से इस्तेमाल करते हैं"),
+            T("Entered card details? Call your bank and block the card", "कार्ड की जानकारी डाल दी? बैंक को कॉल करके कार्ड ब्लॉक करवाएँ"),
+        ),
+        rules=("toll_unpaid",),
+    ),
 ]
 
-GOLDEN_RULES: list[Text] = [
-    T("Never share an OTP, UPI PIN, CVV or password. Not even with 'bank staff' or 'police'.",
-      "OTP, UPI PIN, CVV या पासवर्ड कभी न बताएं। 'बैंक वाले' या 'पुलिस' को भी नहीं।"),
-    T("A UPI PIN is only for sending money. You never need it to receive money.",
-      "UPI PIN सिर्फ़ पैसे भेजने के लिए है। पैसे पाने के लिए कभी नहीं।"),
-    T("Don't install apps from links or .apk files. Use only the Play Store.",
-      "लिंक या .apk फ़ाइल से ऐप न डालें। सिर्फ़ Play Store से।"),
-    T("Police never arrest anyone on a video call. 'Digital arrest' doesn't exist.",
-      "पुलिस वीडियो कॉल पर गिरफ्तार नहीं करती। 'डिजिटल अरेस्ट' जैसा कुछ नहीं होता।"),
-    T("Hurry and secrecy are warning signs. Stop and talk to someone you trust.",
-      "जल्दबाज़ी और 'किसी को मत बताना' खतरे के संकेत हैं। रुकें और किसी भरोसेमंद से बात करें।"),
-    T("Lost money? Call 1930 as soon as possible. The first hour matters most.",
-      "पैसे चले गए? जितनी जल्दी हो सके 1930 पर कॉल करें। पहला घंटा सबसे ज़रूरी है।"),
+# Golden rules: scope "IN" only for India, "global" only elsewhere, "all" for everyone.
+GOLDEN_RULES: list[tuple[str, Text]] = [
+    ("IN", T("Never share an OTP, UPI PIN, CVV or password. Not even with 'bank staff' or 'police'.",
+             "OTP, UPI PIN, CVV या पासवर्ड कभी न बताएं। 'बैंक वाले' या 'पुलिस' को भी नहीं।")),
+    ("global", T("Never share a verification code, PIN, CVV or password. Not even with 'your bank' or 'the police'.",
+                 "वेरिफ़िकेशन कोड, PIN, CVV या पासवर्ड कभी न बताएं। 'बैंक' या 'पुलिस' को भी नहीं।")),
+    ("IN", T("A UPI PIN is only for sending money. You never need it to receive money.",
+             "UPI PIN सिर्फ़ पैसे भेजने के लिए है। पैसे पाने के लिए कभी नहीं।")),
+    ("all", T("Don't install apps from links or .apk files. Use only the official app store.",
+              "लिंक या .apk फ़ाइल से ऐप न डालें। सिर्फ़ आधिकारिक ऐप स्टोर से।")),
+    ("IN", T("Police never arrest anyone on a video call. 'Digital arrest' doesn't exist.",
+             "पुलिस वीडियो कॉल पर गिरफ्तार नहीं करती। 'डिजिटल अरेस्ट' जैसा कुछ नहीं होता।")),
+    ("global", T("No real agency asks you to pay with gift cards, crypto or a wire transfer.",
+                 "कोई असली सरकारी विभाग गिफ़्ट कार्ड, क्रिप्टो या वायर ट्रांसफ़र से भुगतान नहीं माँगता।")),
+    ("all", T("Hurry and secrecy are warning signs. Stop and talk to someone you trust.",
+              "जल्दबाज़ी और 'किसी को मत बताना' खतरे के संकेत हैं। रुकें और किसी भरोसेमंद से बात करें।")),
+    ("IN", T("Lost money? Call 1930 as soon as possible. The first hour matters most.",
+             "पैसे चले गए? जितनी जल्दी हो सके 1930 पर कॉल करें। पहला घंटा सबसे ज़रूरी है।")),
+    ("global", T("Lost money? Call your bank right away. The sooner you call, the better the chance to stop it.",
+                 "पैसे चले गए? तुरंत अपने बैंक को कॉल करें। जितनी जल्दी, पैसा रुकने की उतनी उम्मीद।")),
 ]
 
 _BY_RULE = {rule: entry.id for entry in GUIDE for rule in entry.rules}
@@ -354,8 +391,10 @@ def guide_ids_for(signal_ids: list[str]) -> list[str]:
     return out
 
 
-def guide_payload(lang: Lang) -> dict:
+def guide_payload(lang: Lang, country: str = "IN") -> dict:
+    """All scam types, and the golden rules that fit the user's country."""
+    scope = "IN" if country.upper() == "IN" else "global"
     return {
         "scams": [entry.to_dict(lang) for entry in GUIDE],
-        "rules": [r.get(lang) for r in GOLDEN_RULES],
+        "rules": [r.get(lang) for s, r in GOLDEN_RULES if s in (scope, "all")],
     }

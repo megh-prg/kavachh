@@ -18,13 +18,15 @@ class ClaudeExplainer:
         self._model = model
         self._effort = effort
 
-    def explain(self, masked_text: str, signals: list[Signal], lang: Lang) -> AIAnalysis | None:
+    def explain(
+        self, masked_text: str, signals: list[Signal], lang: Lang, country: str = "IN"
+    ) -> AIAnalysis | None:
         try:
             response = self._client.beta.messages.parse(
                 model=self._model,
                 max_tokens=2000,
                 system=SYSTEM_PROMPT,
-                messages=[{"role": "user", "content": build_user_prompt(masked_text, signals, lang)}],
+                messages=[{"role": "user", "content": build_user_prompt(masked_text, signals, lang, country)}],
                 output_format=AIAnalysis,
                 output_config={"effort": self._effort},
                 betas=["server-side-fallback-2026-07-01"],

@@ -24,7 +24,8 @@ from .checker import Checker
 from .config import load_settings
 from .models import CheckResult, Lang
 from .ratelimit import RateLimiter, limit
-from .replies import format_reply, if_responded
+from .regions import listing as region_listing
+from .replies import format_reply, help_links, if_responded
 from .scam_guide import guide_ids_for
 from .speech import MAX_AUDIO_BYTES, Transcriber, TranscriptionError
 from .store import Source, Store, build_store
@@ -141,6 +142,8 @@ app.include_router(web_router)
 class CheckRequest(BaseModel):
     text: str = Field(min_length=1, max_length=4000)
     lang: Lang | None = None
+    # ISO country code (IN, US, GB, ...); picks the helplines. Defaults to IN.
+    country: str | None = Field(default=None, max_length=8)
     # How the text was entered; only used for anonymous stats.
     source: Literal["web", "voice", "api"] = "api"
 
@@ -149,6 +152,8 @@ class CheckResponse(CheckResult):
     verdict_label: str
     reply_text: str
     if_responded: list[str]
+    # Helplines and reporting sites for the user's country: {kind, label, href}.
+    help: list[dict]
     guide_ids: list[str]
     # Set when stats are on; send it back to /feedback.
     check_id: str | None = None
@@ -164,6 +169,7 @@ def respond(result: CheckResult, source: Source, store: Store | None, extracted:
         verdict_label=result.verdict.label,
         reply_text=format_reply(result),
         if_responded=if_responded(result),
+        help=help_links(result),
         guide_ids=guide_ids,
         check_id=check_id,
         extracted_text=extracted,
@@ -189,13 +195,14 @@ def check(
     checker: Checker = Depends(get_checker),
     store: Store | None = Depends(get_store),
 ) -> CheckResponse:
-    return respond(checker.check(req.text, req.lang), req.source, store)
+    return respond(checker.check(req.text, req.lang, req.country), req.source, store)
 
 
 @app.post("/check-image", response_model=CheckResponse, dependencies=[Depends(limit(image_limiter))])
 def check_image(
     image: UploadFile = File(...),
     lang: Lang | None = Form(default=None),
+    country: str | None = Form(default=None, max_length=8),
     reader: ImageReader | None = Depends(get_image_reader),
     checker: Checker = Depends(get_checker),
     store: Store | None = Depends(get_store),
@@ -208,7 +215,7 @@ def check_image(
     except ImageReadError as e:
         raise HTTPException(status_code=422, detail=str(e)) from e
     text = text[:4000]
-    return respond(checker.check(text, lang), "image", store, extracted=text)
+    return respond(checker.check(text, lang, country), "image", store, extracted=text)
 
 
 class FeedbackRequest(BaseModel):
@@ -228,6 +235,11 @@ def stats(days: int = 30, store: Store | None = Depends(get_store)) -> dict:
     if store is None:
         return {"enabled": False}
     return {"enabled": True, **store.stats(max(1, min(days, 365)))}
+
+
+@app.get("/api/regions")
+def regions_list() -> list[dict]:
+    return region_listing()
 
 
 @app.post("/share", include_in_schema=False)

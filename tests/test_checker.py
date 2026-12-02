@@ -30,7 +30,7 @@ class FakeExplainer:
         self.answer = answer
         self.seen_text: str | None = None
 
-    def explain(self, masked_text, signals, lang):
+    def explain(self, masked_text, signals, lang, country="IN"):
         self.seen_text = masked_text
         return self.answer
 
