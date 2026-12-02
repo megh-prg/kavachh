@@ -1,6 +1,6 @@
 // Minimal service worker: caches the app shell so it opens quickly and offline.
 // Checks themselves always go to the server.
-const CACHE = "kavach-v3";
+const CACHE = "kavach-v4";
 const SHARE_CACHE = "kavach-share";
 const SHELL = [
   "/", "/static/style.css", "/static/app.js", "/static/guide.js", "/guide",

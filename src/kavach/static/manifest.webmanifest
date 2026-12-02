@@ -1,7 +1,7 @@
 {
   "name": "Kavach – Is this a scam?",
   "short_name": "Kavach",
-  "description": "Check if a message is a scam. Hindi and English, with spoken answers.",
+  "description": "Check if a message is a scam. English, Hindi, Spanish, Portuguese and French, with spoken answers.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

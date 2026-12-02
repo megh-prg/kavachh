@@ -21,3 +21,6 @@ Thumbs.db
 # Private notes (not uploaded)
 notes/
 .claude/
+
+# local stats database
+*.db

@@ -10,6 +10,7 @@ const S = {
     verdicts: "नतीजे",
     types: "सबसे ज़्यादा दिखी ठगी",
     sources: "कैसे जाँचे गए",
+    countries: "देश",
     feedback: "लोगों की राय",
     feedbackText: (h, w) => `👍 ${h} लोगों ने जवाब सही बताया · 👎 ${w} ने गलत`,
     none: "अभी कोई डेटा नहीं।",
@@ -26,6 +27,7 @@ const S = {
     verdicts: "Verdicts",
     types: "Most seen scam types",
     sources: "How people checked",
+    countries: "Countries",
     feedback: "Feedback",
     feedbackText: (h, w) => `👍 ${h} said the answer was right · 👎 ${w} said it was wrong`,
     none: "No data yet.",
@@ -35,14 +37,16 @@ const S = {
   },
 };
 
-let lang = localStorage.getItem("lang") || ((navigator.language || "").startsWith("hi") || (navigator.language || "").endsWith("-IN") ? "hi" : "en");
+// Stats labels exist in English and Hindi; other languages use English.
+const lang = () => (KavachPrefs.lang === "hi" ? "hi" : "en");
+const COUNTRY_NAMES = { IN: "🇮🇳 India", US: "🇺🇸 US", GB: "🇬🇧 UK", CA: "🇨🇦 Canada", AU: "🇦🇺 Australia", SG: "🇸🇬 Singapore", OTHER: "🌍 Other" };
 const $ = (id) => document.getElementById(id);
 
 function bars(ul, counts, label, cls) {
   const entries = Object.entries(counts || {});
   if (!entries.length) {
     const li = document.createElement("li");
-    li.textContent = S[lang].none;
+    li.textContent = S[lang()].none;
     return ul.replaceChildren(li);
   }
   const max = Math.max(...entries.map(([, n]) => n));
@@ -63,9 +67,8 @@ function bars(ul, counts, label, cls) {
 }
 
 async function show() {
-  const L = S[lang];
-  document.documentElement.lang = lang;
-  document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+  const L = S[lang()];
+  document.documentElement.lang = lang();
   $("s-back").textContent = L.back;
   $("s-title").textContent = L.title;
   $("s-intro").textContent = L.intro;
@@ -74,11 +77,12 @@ async function show() {
   $("s-verdicts-label").textContent = L.verdicts;
   $("s-types-label").textContent = L.types;
   $("s-sources-label").textContent = L.sources;
+  $("s-countries-label").textContent = L.countries;
   $("s-feedback-label").textContent = L.feedback;
 
   const [stats, guide] = await Promise.all([
     fetch("/api/stats").then((r) => r.json()),
-    KavachGuide.load(lang).catch(() => ({ scams: [] })),
+    KavachGuide.load(lang(), "IN").catch(() => ({ scams: [] })),
   ]);
   if (!stats.enabled) {
     $("s-off").textContent = L.off;
@@ -103,17 +107,12 @@ async function show() {
   bars($("s-verdicts"), stats.by_verdict, (k) => L.verdict[k] || k, (k) => verdictCls[k]);
   bars($("s-types"), stats.by_scam_type, (k) => names[k] || k);
   bars($("s-sources"), stats.by_source, (k) => L.source[k] || k);
+  bars($("s-countries"), stats.by_country || {}, (k) => COUNTRY_NAMES[k] || k);
   $("s-feedback").textContent = L.feedbackText(stats.feedback.helpful, stats.feedback.wrong);
 }
 
-document.querySelectorAll("[data-lang]").forEach((b) =>
-  b.addEventListener("click", () => {
-    lang = b.dataset.lang;
-    localStorage.setItem("lang", lang);
-    show();
-  })
-);
+KavachPrefs.bind(() => show());
 show().catch(() => {
-  $("s-off").textContent = S[lang].off;
+  $("s-off").textContent = S[lang()].off;
   $("s-off").hidden = false;
 });

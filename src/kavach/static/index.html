@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kavach – Is this a scam?</title>
-  <meta name="description" content="Check if a message is a scam. Hindi and English, with spoken answers.">
+  <title>Kavach – Is this message a scam?</title>
+  <meta name="description" content="Check if a text, WhatsApp message or screenshot is a scam. Free, no sign-up, in English, Hindi, Spanish, Portuguese and French, with spoken answers.">
   <meta name="theme-color" content="#0f6e56">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/static/icon-192.png">
@@ -13,99 +13,117 @@
 </head>
 <body>
   <header class="top">
-    <div class="brand">
-      <img src="/static/icon-192.png" alt="" width="40" height="40">
-      <div>
-        <h1>Kavach</h1>
-        <p class="tagline" data-i18n="tagline"></p>
-      </div>
-    </div>
-    <div class="lang" role="group" aria-label="Language">
-      <button type="button" data-lang="hi">हिंदी</button>
-      <button type="button" data-lang="en">English</button>
+    <a class="brand" href="/">
+      <img src="/static/icon-192.png" alt="" width="36" height="36">
+      <span class="brand-name">Kavach</span>
+    </a>
+    <div class="pickers">
+      <label class="picker"><span class="sr-only" data-i18n="countryLabel"></span><select id="country-select"></select></label>
+      <label class="picker"><span class="sr-only" data-i18n="langLabel"></span><select id="lang-select"></select></label>
     </div>
   </header>
 
   <main>
-    <section class="ask">
-      <button type="button" id="mic" class="mic" aria-live="polite">
-        <span class="mic-icon" aria-hidden="true">🎤</span>
-        <span id="mic-label" data-i18n="micIdle"></span>
-      </button>
-      <p class="hint" data-i18n="micHint"></p>
+    <section class="hero">
+      <h1 data-i18n="heroTitle"></h1>
+      <p class="hero-sub" data-i18n="heroSub"></p>
+      <ul class="chips">
+        <li data-i18n="chipFree"></li>
+        <li data-i18n="chipPrivate"></li>
+        <li data-i18n="chipVoice"></li>
+      </ul>
+    </section>
 
-      <button type="button" id="shot" class="secondary shot">📷 <span data-i18n="shotBtn"></span></button>
-      <input type="file" id="shot-input" accept="image/*" hidden>
-      <p class="hint" data-i18n="shotHint"></p>
-
-      <div class="or"><span data-i18n="or"></span></div>
-
+    <section class="panel ask">
       <label for="text" class="label" data-i18n="pasteLabel"></label>
       <textarea id="text" rows="5" maxlength="4000"></textarea>
       <button type="button" id="check" class="primary" data-i18n="checkBtn"></button>
+
+      <div class="or"><span data-i18n="or"></span></div>
+
+      <div class="alt">
+        <button type="button" id="mic" class="tile mic" aria-live="polite">
+          <span class="tile-icon" aria-hidden="true">🎤</span>
+          <span id="mic-label" data-i18n="micIdle"></span>
+          <small data-i18n="micHint"></small>
+        </button>
+        <button type="button" id="shot" class="tile shot">
+          <span class="tile-icon" aria-hidden="true">📷</span>
+          <span id="shot-label" data-i18n="shotBtn"></span>
+          <small data-i18n="shotHint"></small>
+        </button>
+      </div>
+      <input type="file" id="shot-input" accept="image/*" hidden>
       <p id="error" class="error" role="alert" hidden></p>
     </section>
 
-    <section id="result" class="result" hidden aria-live="polite">
-      <h2 id="verdict"></h2>
+    <section id="result" class="panel result" hidden aria-live="polite">
+      <div class="verdict-row">
+        <h2 id="verdict"></h2>
+        <button type="button" id="listen" class="ghost" aria-label="Listen">🔊 <span data-i18n="listen"></span></button>
+      </div>
+      <p id="scam-type" class="scam-type"></p>
+      <div class="meter" aria-hidden="true"><span id="meter-fill"></span></div>
+
       <details id="read-box" class="read-box" hidden>
         <summary data-i18n="readFromImage"></summary>
         <p id="read-text"></p>
       </details>
-      <p id="scam-type" class="scam-type"></p>
+
       <h3 data-i18n="why"></h3>
-      <ul id="reasons"></ul>
+      <ul id="reasons" class="reasons"></ul>
       <h3 data-i18n="whatToDo"></h3>
       <ul id="advice" class="advice"></ul>
-      <button type="button" id="listen" class="secondary">🔊 <span data-i18n="listen"></span></button>
-      <a id="guide-link" class="guide-link" href="/guide" hidden>📖 <span data-i18n="howItWorks"></span></a>
 
-      <div id="feedback" class="feedback" hidden>
-        <span data-i18n="feedbackQ"></span>
-        <button type="button" data-vote="1" aria-label="Yes">👍</button>
-        <button type="button" data-vote="0" aria-label="No">👎</button>
-        <span id="feedback-thanks" data-i18n="feedbackThanks" hidden></span>
+      <div id="responded-box" class="responded" hidden>
+        <h3 data-i18n="responded"></h3>
+        <ul id="responded"></ul>
       </div>
 
       <div id="report" class="report" hidden>
-        <div id="responded-box" hidden>
-          <h3 data-i18n="responded"></h3>
-          <ul id="responded"></ul>
-        </div>
-        <a id="call-1930" class="action call" href="tel:1930" hidden>📞 <span data-i18n="call1930"></span></a>
-        <a class="action" href="https://cybercrime.gov.in" target="_blank" rel="noopener">🌐 <span data-i18n="reportOnline"></span></a>
-        <a class="action" href="https://sancharsaathi.gov.in" target="_blank" rel="noopener">📵 <span data-i18n="reportChakshu"></span></a>
+        <h3 data-i18n="getHelp"></h3>
+        <div id="help" class="help"></div>
         <button type="button" id="copy" class="action">📋 <span data-i18n="copyComplaint"></span></button>
+      </div>
+
+      <div class="result-foot">
+        <a id="guide-link" class="guide-link" href="/guide" hidden>📖 <span data-i18n="howItWorks"></span></a>
+        <div id="feedback" class="feedback" hidden>
+          <span data-i18n="feedbackQ"></span>
+          <button type="button" data-vote="1" aria-label="Yes">👍</button>
+          <button type="button" data-vote="0" aria-label="No">👎</button>
+          <span id="feedback-thanks" data-i18n="feedbackThanks" hidden></span>
+        </div>
       </div>
     </section>
 
-    <section class="install" id="install" hidden>
+    <section class="panel install" id="install" hidden>
       <p data-i18n="installText"></p>
       <button type="button" id="install-btn" class="secondary" data-i18n="installBtn"></button>
     </section>
 
-    <section class="how">
-      <h3 data-i18n="howTitle"></h3>
+    <section class="steps">
+      <h2 class="section-title" data-i18n="howTitle"></h2>
       <ol>
-        <li data-i18n="how1"></li>
-        <li data-i18n="how2"></li>
-        <li data-i18n="how3"></li>
+        <li><span class="step-icon" aria-hidden="true">✍️</span><span data-i18n="how1"></span></li>
+        <li><span class="step-icon" aria-hidden="true">🔎</span><span data-i18n="how2"></span></li>
+        <li><span class="step-icon" aria-hidden="true">📲</span><span data-i18n="how3"></span></li>
       </ol>
     </section>
 
-    <section class="card">
-      <h3 data-i18n="rulesTitle"></h3>
+    <section class="panel">
+      <h2 class="section-title" data-i18n="rulesTitle"></h2>
       <div id="home-rules"></div>
     </section>
 
-    <section class="card">
-      <h3 data-i18n="commonTitle"></h3>
+    <section class="panel">
+      <h2 class="section-title" data-i18n="commonTitle"></h2>
       <div id="home-scams" class="scams"></div>
       <a class="secondary" href="/guide" data-i18n="allScams"></a>
     </section>
 
-    <section class="card faq">
-      <h3 data-i18n="faqTitle"></h3>
+    <section class="panel faq">
+      <h2 class="section-title" data-i18n="faqTitle"></h2>
       <details><summary data-i18n="faq1q"></summary><p data-i18n="faq1a"></p></details>
       <details><summary data-i18n="faq2q"></summary><p data-i18n="faq2a"></p></details>
       <details><summary data-i18n="faq3q"></summary><p data-i18n="faq3a"></p></details>
@@ -115,9 +133,8 @@
   </main>
 
   <footer>
-    <p data-i18n="privacy"></p>
     <p data-i18n="disclaimer"></p>
-    <p><a href="https://github.com/megh-prg/kavachh" target="_blank" rel="noopener">GitHub</a> · <a href="/stats" data-i18n="statsLink"></a> · <a href="/docs">API</a></p>
+    <p class="links"><a href="/guide" data-i18n="guideLink"></a> · <a href="/stats" data-i18n="statsLink"></a> · <a href="/docs">API</a> · <a href="https://github.com/megh-prg/kavachh" target="_blank" rel="noopener">GitHub</a></p>
   </footer>
 
   <script src="/static/guide.js"></script>
