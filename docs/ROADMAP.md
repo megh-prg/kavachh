@@ -57,7 +57,8 @@ Constraints: free for users, cheap to run, no message storage by default.
 - [x] Public dataset evaluation with a locked test split; rules vs trained model vs LLM
       ([EVALUATION.md](EVALUATION.md))
 - [x] TF-IDF + logistic regression model as a supporting signal; disguised-word clean-up
-- [ ] Hindi / Hinglish test set from public scam reports; then try IndicBERT / MuRIL
+- [ ] Hindi / Hinglish test set of real messages (tooling done: `scripts/collect.py`,
+      `data/real/README.md`; collecting ~150 scams + ~150 genuine); then try IndicBERT / MuRIL
 - [ ] Admin dashboard (checks per day, false alarms, top scam types)
 - [x] Load test (locust) and a scaling plan: [SCALING.md](SCALING.md)
 - [ ] Redis for rate limits and caches, so several instances can run behind a load balancer

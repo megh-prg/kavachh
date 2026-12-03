@@ -242,3 +242,14 @@ UCI SMS Spam Collection (Almeida & Gomez Hidalgo), CC BY 4.0 - checked for overl
 https://archive.ics.uci.edu/dataset/228/sms+spam+collection
 Balanced spam/smishing dataset built from the above with LLMs (not used: would leak into our test split)
 https://data.mendeley.com/datasets/vmg875v4xs/1
+
+--- Search for a Hindi / Hinglish scam dataset (3 Dec 2026): none both real and open ---
+Mostly synthetic or hand-written Hinglish sets on Hugging Face
+https://huggingface.co/datasets/nini654/hinglish-scam-text-dataset
+https://huggingface.co/datasets/Ridham115/indian-scam-sms-synthetic-audited
+https://huggingface.co/datasets/sidzzz07/scamshield-dataset
+https://huggingface.co/datasets/anmolshrivastav/scam_ham_india_14_languages
+https://codewithcid.github.io/indosmish/
+Real reported smishing (IMC 2025, Agarwal et al.); repository named in the paper was not reachable
+https://discovery.ucl.ac.uk/10214522/1/Agarwal_IMC_2025_Smishing.pdf
+https://arxiv.org/abs/2508.05276

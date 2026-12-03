@@ -95,9 +95,12 @@ too. That's a regression check, not an accuracy claim.
 ## Limits and next steps
 
 - No Hindi or Hinglish evaluation data exists yet; the Indian part of Kavach is only checked
-  against the hand-written examples above. The next step is a few hundred real messages from
-  public reports (police and bank fraud alerts, r/Scams, r/IndiaTech), with personal details
-  removed, used only as a test set.
+  against the hand-written examples above. I looked for an open dataset (December 2026): the
+  Hinglish ones on Hugging Face are mostly written by people or LLMs, and the one real
+  collection of reported Indian smishing (Agarwal et al., IMC 2025) isn't publicly downloadable.
+  So a real set is being collected by hand in [data/real](../data/real/README.md): messages
+  from phones and public reports, cleaned of personal details by `scripts/collect.py`, split
+  into fixed tune/test halves, and measured with `benchmark.py --set real`.
 - The LLM numbers come from small samples (73 scams, 137 normal messages); treat them as
   rough.
 - The dataset labels are noisy: 34 texts had conflicting labels, and some "smishing" is

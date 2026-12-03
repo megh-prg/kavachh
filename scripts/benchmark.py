@@ -1,8 +1,10 @@
-"""Compare the detection approaches on the public SMS phishing dataset.
+"""Compare the detection approaches on the public SMS dataset or the real Indian set.
 
     python scripts/benchmark.py                      # rules, model, rules+model on the test split
     python scripts/benchmark.py --llm 60             # also the LLM, on 60 scams + 60 normal + 12 spam
     python scripts/benchmark.py --split dev --misses # look at mistakes while tuning (never on test)
+    python scripts/benchmark.py --set real --split test           # real Hindi/Hinglish/English set
+    python scripts/benchmark.py --set real --split tune --misses  # its mistakes, tune half only
 
 A message counts as flagged when the verdict is SUSPICIOUS or SCAM. Scam vs ham gives the main
 numbers; spam (marketing, premium-rate offers) is reported separately because flagging it is
@@ -33,9 +35,17 @@ from kavach.explainer import build_explainer  # noqa: E402
 from kavach.models import Verdict  # noqa: E402
 
 DATA = ROOT / "data" / "sms"
+REAL = ROOT / "data" / "real" / "messages.jsonl"
+SPLITS = {"sms": ("train", "dev", "test"), "real": ("tune", "test")}
+MISSES_ALLOWED = {("sms", "train"), ("sms", "dev"), ("real", "tune")}
 
 
-def load(split: str) -> list[dict]:
+def load(split: str, dataset: str = "sms") -> list[dict]:
+    if dataset == "real":
+        rows = [json.loads(line) for line in REAL.read_text(encoding="utf-8").splitlines() if line.strip()]
+        # Same label names as the SMS set; these messages are from India.
+        return [{**r, "label": "ham" if r["label"] == "genuine" else r["label"], "country": "IN"}
+                for r in rows if r["split"] == split]
     return [json.loads(line) for line in (DATA / f"{split}.jsonl").read_text(encoding="utf-8").splitlines()]
 
 
@@ -65,7 +75,8 @@ def run_checker(checker: Checker, rows: list[dict]) -> tuple[list[bool], list[fl
     flagged, seconds = [], []
     for r in rows:
         start = time.perf_counter()
-        verdict = checker.check(r["text"], "en", "OTHER").verdict
+        lang = "hi" if r.get("lang") in ("hi", "hinglish") else "en"
+        verdict = checker.check(r["text"], lang, r.get("country", "OTHER")).verdict
         seconds.append(time.perf_counter() - start)
         flagged.append(verdict != Verdict.NO_RED_FLAGS)
     return flagged, seconds
@@ -87,15 +98,22 @@ def table(results: list[dict]) -> str:
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
-    ap.add_argument("--split", default="test", choices=["train", "dev", "test"])
+    ap.add_argument("--set", dest="dataset", default="sms", choices=list(SPLITS))
+    ap.add_argument("--split", default="test", choices=["train", "dev", "test", "tune"])
     ap.add_argument("--llm", type=int, default=0, help="also evaluate the LLM on N scams + N normal + N/5 spam")
     ap.add_argument("--misses", action="store_true", help="print mistakes of rules+model (not allowed on test)")
     ap.add_argument("--out", help="write results as JSON")
     args = ap.parse_args()
-    if args.misses and args.split == "test":
-        sys.exit("Look at mistakes on train or dev only; the test split is for final numbers.")
+    if args.split not in SPLITS[args.dataset]:
+        sys.exit(f"--set {args.dataset} has splits {', '.join(SPLITS[args.dataset])}")
+    if args.misses and (args.dataset, args.split) not in MISSES_ALLOWED:
+        sys.exit("Mistakes can only be shown on train/dev (sms) or tune (real); test is for final numbers.")
+    if args.dataset == "real" and not REAL.exists():
+        sys.exit("No real messages yet: see data/real/README.md and scripts/collect.py.")
 
-    rows = load(args.split)
+    rows = load(args.split, args.dataset)
+    if not rows:
+        sys.exit("No messages in that split yet.")
     settings = replace(load_settings(), ai_provider="none", online_link_checks=False)
     model = load_model()
     rules_only = Checker(settings)
@@ -120,14 +138,17 @@ def main() -> None:
             sys.exit("--llm needs GROQ_API_KEY or ANTHROPIC_API_KEY in .env")
         # Same number of scams and normal messages, plus a few spam, so recall means something.
         rng = random.Random(7)
-        sample = (rng.sample([r for r in rows if r["label"] == "scam"], args.llm)
-                  + rng.sample([r for r in rows if r["label"] == "ham"], args.llm)
-                  + rng.sample([r for r in rows if r["label"] == "spam"], max(1, args.llm // 5)))
+        def take(label: str, n: int) -> list[dict]:
+            group = [r for r in rows if r["label"] == label]
+            return rng.sample(group, min(n, len(group)))
+
+        sample = take("scam", args.llm) + take("ham", args.llm) + take("spam", max(1, args.llm // 5))
         base_flags, base_secs = run_checker(with_model, sample)
         llm_flags, llm_secs, llm_ok, failures = [], [], [], 0
         for i, r in enumerate(sample, 1):
             start = time.perf_counter()
-            ai = explainer.explain(privacy.mask(r["text"]), [], "en", "OTHER")
+            lang = "hi" if r.get("lang") in ("hi", "hinglish") else "en"
+            ai = explainer.explain(privacy.mask(r["text"]), [], lang, r.get("country", "OTHER"))
             llm_secs.append(time.perf_counter() - start)
             failures += ai is None
             llm_ok.append(ai is not None)
@@ -150,8 +171,18 @@ def main() -> None:
         if failures:
             print(f"LLM calls that failed and were left out: {failures}", file=sys.stderr)
 
-    print(f"Split: {args.split}, {len(rows)} messages\n")
+    print(f"Set: {args.dataset}, split: {args.split}, {len(rows)} messages\n")
     print(table(results))
+    if args.dataset == "real":
+        # The real set mixes languages; show rules + model per language.
+        print("\nRules + model by language:\n")
+        by_lang = []
+        for lang in ("hi", "hinglish", "en"):
+            part = [r for r in rows if r["lang"] == lang]
+            if part:
+                f, s = run_checker(with_model, part)
+                by_lang.append(score(part, f, s, {"hi": "Hindi", "hinglish": "Hinglish", "en": "English"}[lang]))
+        print(table(by_lang))
     if args.misses:
         print("\nMissed scams:")
         for r, f in zip(rows, flagged_m, strict=True):
@@ -162,7 +193,8 @@ def main() -> None:
             if r["label"] == "ham" and f:
                 print(" -", r["text"][:150])
     if args.out:
-        Path(args.out).write_text(json.dumps({"split": args.split, "results": results}, indent=2), encoding="utf-8")
+        out = {"set": args.dataset, "split": args.split, "results": results}
+        Path(args.out).write_text(json.dumps(out, indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":

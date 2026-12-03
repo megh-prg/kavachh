@@ -12,7 +12,8 @@ from dataclasses import dataclass, field
 
 from .models import Signal
 
-PHONE = r"(?<!\d)(?:\+?91[ -]?)?[6-9]\d{4}[ -]?\d{5}(?!\d)"
+# A mobile number, or the [PHONE] placeholder that privacy.mask() leaves in cleaned test data.
+PHONE = r"(?<!\d)(?:\+?91[ -]?)?[6-9]\d{4}[ -]?\d{5}(?!\d)|\[PHONE\]"
 
 
 @dataclass(frozen=True)
