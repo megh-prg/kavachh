@@ -55,7 +55,7 @@ gets exactly the same rules and link checks as a typed message.
 | `scam_guide.py` | guide to 18 common scams (en/hi), linked from results; marks which happen everywhere |
 | `ratelimit.py` | per-IP sliding-window rate limits |
 | `web.py`, `static/` | web app (PWA), scam guide page, stats page, service worker |
-| `bot.py` | Telegram bot (long polling locally, webhook in production) |
+| `bot.py` | Telegram bot (long polling locally, webhook in production); `/language`, `/country` and `/help` per country |
 | `api.py` | FastAPI app, endpoints below |
 | `config.py` | settings from environment variables / `.env` |
 

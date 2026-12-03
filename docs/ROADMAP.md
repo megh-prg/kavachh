@@ -35,6 +35,7 @@ Constraints: free for users, cheap to run, no message storage by default.
 - [x] Domain age (RDAP) and short-link expansion
 - [ ] Google Safe Browsing / PhishTank lookup (needs an API key)
 - [x] Voice notes and photos in the Telegram bot
+- [x] Telegram bot in five languages (default: the user's Telegram app language) with a country picker
 - [ ] Voice notes shared from WhatsApp into the web app (share target for audio)
 - [x] Spanish, Portuguese and French (page, advice, help, LLM explanation)
 - [ ] More Indian languages: Marathi, Bengali, Tamil, Telugu, Gujarati

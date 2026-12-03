@@ -98,7 +98,7 @@ async def _start_telegram(app: FastAPI, settings) -> None:
     from telegram import Update
     from telegram.error import InvalidToken, TelegramError
 
-    from .bot import build_application
+    from .bot import build_application, set_commands
 
     logging.getLogger("httpx").setLevel(logging.WARNING)
     tg_app = build_application(
@@ -118,6 +118,7 @@ async def _start_telegram(app: FastAPI, settings) -> None:
             secret_token=secret,
             allowed_updates=Update.ALL_TYPES,
         )
+        await set_commands(tg_app)
     except InvalidToken:
         log.error("Telegram: TELEGRAM_BOT_TOKEN was rejected. Check the value in your environment.")
         app.state.telegram_status = "error: invalid token"

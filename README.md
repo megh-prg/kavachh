@@ -38,7 +38,8 @@ tech-support calls), so the checks work for any country, and the help it shows d
 - **Scam guide:** 18 common scams with warning signs and what to do; outside India it shows the ones that
   happen everywhere
 - **👍 / 👎 feedback and a public stats page:** counts only, no message text is stored
-- **Telegram bot** (text, forwarded messages, photos, voice notes) and a JSON API
+- **Telegram bot** (text, forwarded messages, photos, voice notes) in the same five languages, with `/language`
+  and `/country` buttons and helplines for your country, plus a JSON API
 
 ## How it works
 
