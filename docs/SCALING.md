@@ -36,8 +36,20 @@ Inside the server, the checks themselves (36 rules and the offline link checks) 
 
 `/check` is a plain `def` endpoint, so FastAPI runs it in a thread pool (40 threads by
 default). With a 1.5 s LLM call, one worker can serve about 40 / 1.5 ≈ **25 checks/s with
-the LLM on**, compared to 300+ without it. Groq's free tier also has per-minute request
-limits, which would be hit long before that.
+the LLM on**, compared to 300+ without it. Groq's free tier is the tighter limit: each model
+gets 30 requests and 8,000 tokens per minute and 1,000 requests and 200,000 tokens per day. One
+check uses roughly 1,500–2,500 tokens, so that's about 4 AI checks a minute and 100 a day per
+model. Running the evaluation benchmark used up a whole day's quota.
+
+What's in place for that:
+
+- **Answer cache** (`CachedExplainer`): identical messages (same masked text, language,
+  country and red flags) reuse the LLM answer for 12 hours. Scam campaigns send the same
+  text to thousands of people, so during a campaign most checks are cache hits.
+- **Fallback model with cooldown** (`GroqExplainer`): when `gpt-oss-120b` is rate-limited,
+  it's skipped until Groq's `retry-after` time passes and `gpt-oss-20b` (its own separate
+  limits) answers meanwhile. No calls are wasted on a model that's known to be limited.
+- `/health` shows cache hits and misses, and which models are usable right now.
 
 That's why the design puts rules first. If the LLM is slow, rate-limited or down, every
 user still gets an answer in milliseconds.
@@ -89,16 +101,15 @@ behave as one.
 1. **Redis for rate limits and caches.** A shared counter (`INCR` with `EXPIRE`, or a
    sliding window in a sorted set) so limits hold across instances, and shared domain-age and
    short-link caches.
-2. **Cache LLM answers.** Scam campaigns send the same text to thousands of people. Key the
-   cache on a hash of the masked, normalised text. The same SMS then needs one LLM call, not
-   thousands. This is likely the biggest cost saving.
+2. **Share the LLM answer cache.** Done in memory per process (see above); with several
+   instances it moves to Redis so they share hits.
 3. **Return the rule verdict first, the explanation second.** Answer in milliseconds with the
    rule-based result, put the LLM call on a queue, and push the explanation when it's ready
    (polling or server-sent events). The page stays fast even when the LLM is slow.
 4. **Async I/O.** Switch the LLM, vision and RDAP calls to async clients, so a worker isn't
    holding a thread while it waits on the network.
-5. **More than one LLM provider.** The explainer already supports Groq and Claude. Add
-   automatic fallback when one returns 429 or times out.
+5. **More than one LLM provider.** Fallback between Groq models is done; next is falling back
+   to a different provider (Claude) when all Groq models are limited or Groq is down.
 6. **Database.** Writes are one small insert per check: about 12/s on average, easy for
    PostgreSQL. Add an index on `created_at`, run `/stats` from a read replica or a
    materialised view refreshed every few minutes, and delete old rows automatically (also

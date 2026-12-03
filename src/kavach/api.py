@@ -22,6 +22,8 @@ from pydantic import BaseModel, Field
 from . import __version__
 from .checker import Checker
 from .config import load_settings
+from .explainer import CachedExplainer
+from .explainer_groq import GroqExplainer
 from .models import CheckResult, Lang
 from .ratelimit import RateLimiter, limit
 from .regions import listing as region_listing
@@ -178,15 +180,23 @@ def respond(result: CheckResult, source: Source, store: Store | None, extracted:
 
 @app.get("/health")
 def health(request: Request) -> dict[str, str]:
-    settings = get_checker().settings
-    return {
+    checker = get_checker()
+    info = {
         "status": "ok",
         "version": __version__,
         "telegram": getattr(request.app.state, "telegram_status", "off"),
-        "ai": settings.ai_provider,
-        "link_checks": "online" if get_checker().inspector else "offline",
+        "ai": checker.settings.ai_provider,
+        "link_checks": "online" if checker.inspector else "offline",
         "stats": "on" if get_store() else "off",
     }
+    explainer = checker.explainer
+    if isinstance(explainer, CachedExplainer):
+        info["ai_cache"] = f"{explainer.hits} hits, {explainer.misses} misses"
+        explainer = explainer.inner
+    if isinstance(explainer, GroqExplainer):
+        # Models not currently rate-limited; empty means the rules answer alone for now.
+        info["ai_models"] = ", ".join(explainer.available()) or "all rate-limited"
+    return info
 
 
 @app.post("/check", response_model=CheckResponse, dependencies=[Depends(limit(check_limiter))])

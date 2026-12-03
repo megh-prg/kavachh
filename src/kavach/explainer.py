@@ -5,6 +5,11 @@ Providers return None on any failure; the checker then uses the rule result.
 
 from __future__ import annotations
 
+import hashlib
+import threading
+import time
+from collections import OrderedDict
+from collections.abc import Callable
 from typing import TYPE_CHECKING, Literal, Protocol
 
 from pydantic import BaseModel, Field
@@ -79,13 +84,73 @@ def build_user_prompt(masked_text: str, signals: list[Signal], lang: Lang, count
     )
 
 
+class CachedExplainer:
+    """Reuses answers for messages seen recently.
+
+    Scam campaigns send the same text to thousands of people, so most checks during a
+    campaign repeat. The key is the masked text plus language, country and red flags (what
+    the LLM sees); only successful answers are kept. In memory, per process: with several
+    instances this would move to Redis (docs/SCALING.md).
+    """
+
+    def __init__(
+        self,
+        inner: Explainer,
+        ttl_seconds: float = 12 * 3600,
+        max_entries: int = 2000,
+        clock: Callable[[], float] = time.monotonic,
+    ):
+        self.inner = inner
+        self.ttl = ttl_seconds
+        self.max_entries = max_entries
+        self._clock = clock
+        self._items: OrderedDict[str, tuple[float, AIAnalysis]] = OrderedDict()
+        self._lock = threading.Lock()
+        self.hits = 0
+        self.misses = 0
+
+    @staticmethod
+    def key(masked_text: str, signals: list[Signal], lang: Lang, country: str) -> str:
+        text = " ".join(masked_text.lower().split())
+        flags = ",".join(sorted(s.id for s in signals))
+        return hashlib.sha256(f"{lang}|{country}|{flags}|{text}".encode()).hexdigest()
+
+    def explain(
+        self, masked_text: str, signals: list[Signal], lang: Lang, country: str = "IN"
+    ) -> AIAnalysis | None:
+        k = self.key(masked_text, signals, lang, country)
+        now = self._clock()
+        with self._lock:
+            item = self._items.get(k)
+            if item and item[0] > now:
+                self._items.move_to_end(k)
+                self.hits += 1
+                return item[1]
+            self.misses += 1
+        result = self.inner.explain(masked_text, signals, lang, country)
+        if result is not None:
+            with self._lock:
+                self._items[k] = (now + self.ttl, result)
+                self._items.move_to_end(k)
+                while len(self._items) > self.max_entries:
+                    self._items.popitem(last=False)
+        return result
+
+
 def build_explainer(settings: Settings) -> Explainer | None:
+    explainer = _provider(settings)
+    if explainer is None or settings.ai_cache_hours <= 0:
+        return explainer
+    return CachedExplainer(explainer, ttl_seconds=settings.ai_cache_hours * 3600)
+
+
+def _provider(settings: Settings) -> Explainer | None:
     if settings.ai_provider == "groq":
         from .explainer_groq import GroqExplainer
 
         return GroqExplainer(
             api_key=settings.groq_api_key or "",
-            model=settings.groq_model,
+            model=[settings.groq_model, settings.groq_fallback_model],
             timeout=settings.ai_timeout_seconds,
         )
     if settings.ai_provider == "claude":

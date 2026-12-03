@@ -72,7 +72,7 @@ gets exactly the same rules and link checks as a typed message.
 | GET | `/api/regions` | supported countries |
 | POST | `/share` | share-target fallback when the service worker isn't running |
 | POST | `/telegram` | Telegram webhook (checked with a secret header) |
-| GET | `/health` | status of Telegram, AI provider, link checks and stats |
+| GET | `/health` | status of Telegram, AI provider, link checks, stats, AI cache and usable models |
 | GET | `/`, `/guide`, `/stats` | web pages; `/docs` is the auto-generated API reference |
 
 Rate limits per IP: 30/min for `/check`, 10/min for `/transcribe` and `/check-image`,
@@ -105,10 +105,11 @@ can push a message that already has a red flag over the line, but it never flags
 on its own, because it over-scores modern genuine messages (see
 [EVALUATION.md](EVALUATION.md)).
 
-If an explainer is configured, it gets the masked text and the signals that fired. Its
-verdict is combined with `max()`, so it can raise the risk level but never lower it. If it
-fails for any reason (no key, timeout, rate limit, bad JSON), the rule-based result is
-returned as is.
+If an explainer is configured, it gets the masked text and the signals that fired. Answers
+are cached for identical messages, and a rate-limited Groq model is skipped in favour of a
+fallback model (see [SCALING.md](SCALING.md)). Its verdict is combined with `max()`, so it
+can raise the risk level but never lower it. If it fails for any reason (no key, timeout,
+every model rate-limited, bad JSON), the rule-based result is returned as is.
 
 ### Risk topics
 
@@ -288,6 +289,8 @@ Columns added after the first release (`country`) are added to an existing table
 | `GROQ_API_KEY` | — | LLM explanations, voice input, screenshots |
 | `KAVACH_AI_PROVIDER` | auto | `none`, `groq` or `claude` |
 | `KAVACH_GROQ_MODEL` | `openai/gpt-oss-120b` | explainer model |
+| `KAVACH_GROQ_FALLBACK_MODEL` | `openai/gpt-oss-20b` | used while the main model is rate-limited; empty = none |
+| `KAVACH_AI_CACHE_HOURS` | `12` | reuse LLM answers for identical messages; `0` = off |
 | `KAVACH_VISION_MODEL` | `qwen/qwen3.8-27b` | screenshot reader |
 | `KAVACH_WHISPER_MODEL` | `whisper-large-v3-turbo` | speech-to-text |
 | `ANTHROPIC_API_KEY`, `KAVACH_CLAUDE_MODEL` | —, `claude-opus-5-5` | Claude as explainer |

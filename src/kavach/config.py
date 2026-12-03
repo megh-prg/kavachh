@@ -35,6 +35,10 @@ class Settings:
     database_url: str | None = None
     # Use the trained text classifier (model.json) as an extra signal.
     use_model: bool = False
+    # Used when the main Groq model hits its free-tier limit; empty = no fallback.
+    groq_fallback_model: str = ""
+    # Reuse LLM answers for identical messages for this long; 0 = off.
+    ai_cache_hours: float = 0.0
 
     @property
     def ai_enabled(self) -> bool:
@@ -87,4 +91,6 @@ def load_settings() -> Settings:
         online_link_checks=os.getenv("KAVACH_ONLINE_LINK_CHECKS", "1").strip().lower() not in ("0", "false", "no"),
         database_url=_env("DATABASE_URL"),
         use_model=os.getenv("KAVACH_MODEL", "1").strip().lower() not in ("0", "false", "no"),
+        groq_fallback_model=os.getenv("KAVACH_GROQ_FALLBACK_MODEL", "openai/gpt-oss-20b").strip(),
+        ai_cache_hours=float(os.getenv("KAVACH_AI_CACHE_HOURS", "12")),
     )

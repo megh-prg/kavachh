@@ -62,7 +62,7 @@ Constraints: free for users, cheap to run, no message storage by default.
 - [ ] Admin dashboard (checks per day, false alarms, top scam types)
 - [x] Load test (locust) and a scaling plan: [SCALING.md](SCALING.md)
 - [ ] Redis for rate limits and caches, so several instances can run behind a load balancer
-- [ ] Cache LLM answers by message hash (scam campaigns repeat the same text)
+- [x] Cache LLM answers by message hash; fall back to a second Groq model when rate-limited
 - [ ] Error monitoring, always-on hosting
 - [ ] Privacy policy, automatic data deletion (DPDP Act)
 - [ ] Android app with a floating "check my screen" button (screenshot + spoken answer)

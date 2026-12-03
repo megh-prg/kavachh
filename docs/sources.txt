@@ -269,3 +269,7 @@ https://www.thebridgechronicle.com/amp/story/pune/pune-police-warning-fake-rto-c
 Red flags: no vehicle number, no offence stated
 https://www.spinny.com/blog/challan-message-or-rto-scam-how-to-spot-a-fake-e-challan-sms-or-apk/
 https://v.hdfc.bank.in/vigil-aunty/blog/e-challan-fraud-how-it-works-and-safety-tips.html
+
+--- Groq free-tier limits (checked 3 Dec 2026): per model, 30 RPM, 1K RPD, 8K TPM, 200K TPD for gpt-oss ---
+https://console.groq.com/docs/rate-limits
+https://community.groq.com/t/what-are-the-rate-limits-for-the-groq-api-for-the-free-and-dev-tier-plans/42
