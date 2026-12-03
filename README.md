@@ -123,7 +123,7 @@ Cyrillic look-alikes) are cleaned up before the rules run: catch rate on disguis
 ```bash
 pytest
 ruff check .
-python scripts/evaluate.py --verbose      # 47 hand-written examples (regression check)
+python scripts/evaluate.py --verbose      # 52 hand-written examples (regression check)
 python scripts/benchmark.py               # rules / model / LLM on the public test split
 python scripts/robustness.py              # disguised words
 python scripts/benchmark.py --set real    # real Indian messages (being collected, see data/real/README.md)

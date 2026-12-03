@@ -253,3 +253,19 @@ https://codewithcid.github.io/indosmish/
 Real reported smishing (IMC 2025, Agarwal et al.); repository named in the paper was not reachable
 https://discovery.ucl.ac.uk/10214522/1/Agarwal_IMC_2025_Smishing.pdf
 https://arxiv.org/abs/2508.05276
+
+--- Fake e-challan / over-speeding messages (checked 3 Dec 2026) ---
+DoT Sanchar Saathi: traffic police never send payment links by SMS, WhatsApp or email
+https://sancharsaathi.gov.in/SancharSaathiDocuments/FakeTrafficChallan/FakeTrafficChallan.pdf
+PIB Fact Check warning on fake challan links, APKs and PDFs (July 2026)
+https://www.business-standard.com/india-news/fake-traffic-challan-scam-pib-warning-whatsapp-sms-links-126071000400_1.html
+Kerala police: RTO Challan APK malware (Sept 2026)
+https://theprint.in/india/keralam-police-warn-of-malicious-apk-scam-via-fake-e-challan-sms/3053993/
+mParivahan is never distributed as an APK; RTO-themed WhatsApp messages
+https://www.onmanorama.com/news/business/2025/01/22/kollam-fake-e-challan-whatsapp-scam.amp.html
+https://www.thequint.com/news/webqoof/e-challan-scam-where-victims-are-targeted-with-malware-via-apk-files
+Pune police: links not ending in parivahan.gov.in, UPI handles as warning signs
+https://www.thebridgechronicle.com/amp/story/pune/pune-police-warning-fake-rto-challan-apk-whatsapp-scam-agn97
+Red flags: no vehicle number, no offence stated
+https://www.spinny.com/blog/challan-message-or-rto-scam-how-to-spot-a-fake-e-challan-sms-or-apk/
+https://v.hdfc.bank.in/vigil-aunty/blog/e-challan-fraud-how-it-works-and-safety-tips.html

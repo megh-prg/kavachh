@@ -88,7 +88,7 @@ the dev split), disguised the way scammers do, with and without `rules.normalize
 
 ## Hand-written examples
 
-`python scripts/evaluate.py`: 47 short examples (Indian scams in English, Hindi and Hinglish,
+`python scripts/evaluate.py`: 52 short examples (Indian scams in English, Hindi and Hinglish,
 plus international ones) that the rules were written against. All pass, with the model on
 too. That's a regression check, not an accuracy claim.
 

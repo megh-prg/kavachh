@@ -125,7 +125,12 @@ RULES: list[Rule] = [
         id="apk_download",
         category="malware",
         weight=5,
-        match=[r"\bapk\b|download (this|the|our|given) app|app download kar|ऐप डाउनलोड"],
+        match=[
+            r"\bapk\b|download (this|the|our|given) app|app download kar|ऐप डाउनलोड"
+            # "download the mParivahan app from this link"
+            r"|(download|install)\W+(?:[\w-]+\W+){0,3}app\W+(?:\w+\W+){0,2}(from|via|using|on) (this|the|given|below)"
+            r" link"
+        ],
         reason_en="Asks you to install an app file (APK) from a link. Fake apps steal OTPs and "
         "bank details. Install apps only from the Play Store.",
         reason_hi="लिंक से ऐप (APK) डालने को कहा गया है। नकली ऐप OTP और बैंक जानकारी चुराते हैं।",
@@ -412,10 +417,18 @@ RULES: list[Rule] = [
         id="e_challan",
         category="govt_scheme",
         weight=4,
-        match=[r"challan|चालान|traffic fine", r"pay|link|apk|download|http|भुगतान|लिंक"],
+        match=[
+            r"chall?an|chalan|चालान|traffic (fine|violation|penalty|offen[cs]e)|over-?\s?speed|speed(ing)? (limit )?"
+            r"violation|\brto\b|m-?parivahan|ओवरस्पीड|ट्रैफ़िक|ट्रैफिक",
+            # Not "fine" on its own: "overspeed mat karna, fine lagega" is just advice between friends.
+            r"\bpay|clear (it|the|your)|visit|link|apk|download|\bapp\b|https?://|www\.|\.in\b|licen[cs]e\W+(?:\w+\W+)"
+            r"{0,3}(suspend|cancel|block)|court|भुगतान|लिंक|भरें|जमा",
+        ],
         unless=[r"parivahan\.gov\.in(?![\w.-])"],
-        reason_en="Traffic challan message with a payment link or app that is not the official Parivahan website.",
-        reason_hi="ट्रैफ़िक चालान का मैसेज है, पर भुगतान का लिंक या ऐप आधिकारिक परिवहन वेबसाइट का नहीं है।",
+        reason_en="Traffic challan or over-speeding message with a payment link or app. Traffic police never send "
+        "payment links or apps; check challans only on echallan.parivahan.gov.in.",
+        reason_hi="ट्रैफ़िक चालान या ओवरस्पीडिंग का मैसेज, जिसमें भुगतान का लिंक या ऐप है। ट्रैफ़िक पुलिस ऐसे लिंक या ऐप नहीं "
+        "भेजती; चालान सिर्फ़ echallan.parivahan.gov.in पर देखें।",
     ),
     Rule(
         id="wrong_transfer",

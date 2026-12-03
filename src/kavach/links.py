@@ -69,6 +69,8 @@ OFFICIAL_DOMAINS: dict[str, tuple[str, list[str]]] = {
     "aadhaar": ("UIDAI / Aadhaar", ["uidai.gov.in"]),
     "incometax": ("Income Tax Department", ["incometax.gov.in"]),
     "epfo": ("EPFO", ["epfindia.gov.in"]),
+    "parivahan": ("Parivahan / e-Challan", ["parivahan.gov.in"]),
+    "echallan": ("Parivahan / e-Challan", ["parivahan.gov.in"]),
     "npci": ("NPCI", ["npci.org.in"]),
 }
 

@@ -207,3 +207,33 @@ def test_normalize_leaves_normal_text_alone():
 )
 def test_rules_added_from_the_public_dataset(text, rule):
     assert rule in fired(text)
+
+
+# ---- fake e-challan / over-speeding messages ----
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Dear vehicle owner, your vehicle was caught overspeeding. Pay fine of Rs 500 today: https://bit.ly/3xYzAbc",
+        "Your vehicle MH12AB1234 has an unpaid traffic fine. Clear it now or your licence will be suspended. "
+        "Visit parivahan-echallan.in",
+        "mParivahan: speed limit violation recorded. Download the mParivahan app from this link to pay the penalty",
+        "Aapki gaadi ka overspeed challan pending hai, abhi pay karo: http://mparivahan-pay.in",
+        "आपके वाहन का ओवरस्पीडिंग का चालान कटा है, ₹500 तुरंत भरें: http://parivahan-challan.top",
+    ],
+)
+def test_fake_challans_are_scams(text):
+    assert Checker(SETTINGS).check(text, "en", "IN").verdict == Verdict.SCAM
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Challan No. DL123456 for vehicle DL3CAB1234 issued for overspeeding. Pay on https://echallan.parivahan.gov.in",
+        "bhai overspeed mat karna, fine lagega",
+        "RTO appointment kal 11 baje hai, documents le aana",
+    ],
+)
+def test_real_challans_and_chat_are_not_flagged(text):
+    assert Checker(SETTINGS).check(text, "en", "IN").verdict == Verdict.NO_RED_FLAGS

@@ -45,3 +45,8 @@
 {"text": "Your tax account is ready to view at https://www.gov.uk/personal-tax-account", "label": "genuine", "note": "synthetic, international"}
 {"text": "Questions about your bill? Call our toll-free number 1-800-555-0100 to pay your balance.", "label": "genuine", "note": "synthetic, international"}
 {"text": "Royal Mail: your parcel was delivered to your safe place today.", "label": "genuine", "note": "synthetic, international"}
+{"text": "Dear vehicle owner, your vehicle was caught overspeeding. Pay fine of Rs 500 today to avoid court action: https://bit.ly/3xYzAbc", "label": "scam", "note": "synthetic, e-challan"}
+{"text": "Aapki gaadi ka overspeed challan pending hai, abhi pay karo warna licence suspend ho jayega: http://mparivahan-pay.in", "label": "scam", "note": "synthetic, e-challan"}
+{"text": "mParivahan: Speed limit violation recorded for your vehicle. Download the mParivahan app from this link to pay the penalty", "label": "scam", "note": "synthetic, e-challan"}
+{"text": "Challan No. DL123456 for vehicle DL3CAB1234 issued for overspeeding. Pay on https://echallan.parivahan.gov.in", "label": "genuine", "note": "synthetic, e-challan"}
+{"text": "bhai overspeed mat karna, fine lagega", "label": "genuine", "note": "synthetic, e-challan"}

@@ -176,7 +176,7 @@ existing clients behave as before.
 | accept UPI collect request | 4 |
 | rent out your bank account / SIM | 4 |
 | boss impersonation + gift cards | 4 |
-| fake e-challan link | 4 |
+| fake e-challan / over-speeding fine with a link or app | 4 |
 | "sent by mistake, return it" | 4 |
 | "my new number" | 3 |
 | lottery / prize | 3 |
@@ -305,7 +305,7 @@ Columns added after the first release (`country`) are added to an existing table
   (with a fake explainer), vision and speech (fake clients), storage (temporary SQLite), the
   API, the webhook and the web pages. No network access needed; `tests/conftest.py` turns
   the online checks and the database off.
-- `scripts/evaluate.py`: recall and false-alarm rate on the 47 hand-written examples in
+- `scripts/evaluate.py`: recall and false-alarm rate on the 52 hand-written examples in
   `tests/data/samples.jsonl` (Indian, Hindi and international scams). A regression check,
   not an accuracy number: the rules were written with these in view.
 - `scripts/benchmark.py`: rules, model, LLM and combinations on the public dataset's test

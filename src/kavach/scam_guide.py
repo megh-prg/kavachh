@@ -291,6 +291,8 @@ GUIDE: list[ScamType] = [
         signs=(
             T("Link that doesn't end in .gov.in", "लिंक जो .gov.in पर खत्म नहीं होता"),
             T("Registration fee for a 'free' scheme", "'फ़्री' योजना के लिए रजिस्ट्रेशन फ़ीस"),
+            T("A challan with no vehicle number or offence, or an 'RTO Challan' / 'mParivahan' APK to install",
+              "चालान जिसमें गाड़ी का नंबर या गलती नहीं लिखी, या 'RTO Challan' / 'mParivahan' APK डालने को कहा जाए"),
         ),
         todo=(T("Check schemes and challans only on official .gov.in websites", "योजना और चालान सिर्फ़ .gov.in वेबसाइट पर देखें"),),
         rules=("govt_scheme", "e_challan", "link_fake_gov"),
