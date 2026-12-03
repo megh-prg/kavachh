@@ -121,6 +121,14 @@ def detect_language(text: str) -> Lang:
     return "hi" if _DEVANAGARI.search(text) else "en"
 
 
+def _shown(signals: list[Signal], verdict: Verdict) -> list[Signal]:
+    # The model is only a supporting signal: don't show "similar to scam messages" under a
+    # verdict that says no red flags were found.
+    if verdict == Verdict.NO_RED_FLAGS:
+        return [s for s in signals if s.id != "ml_model"]
+    return signals
+
+
 def score_to_verdict(signals: list[Signal], settings: Settings) -> tuple[int, Verdict]:
     score = sum(s.weight for s in signals)
     if any(s.critical for s in signals) or score >= settings.scam_threshold:
@@ -168,7 +176,7 @@ class Checker:
             verdict=verdict,
             score=score,
             signals=signals,
-            reasons=[s.reason(lang) for s in signals[:MAX_REASONS]],
+            reasons=[s.reason(lang) for s in _shown(signals, verdict)[:MAX_REASONS]],
             advice=DEFAULT_ADVICE[verdict][lang],
             risk_topics=risk_topics(signals),
             language=lang,

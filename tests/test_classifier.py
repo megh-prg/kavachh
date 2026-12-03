@@ -24,7 +24,9 @@ def test_model_alone_can_never_flag_a_message():
     assert sig is not None and sig.weight <= 2 < SETTINGS.suspicious_threshold
     # The kind of genuine message the model over-scores (see docs/EVALUATION.md).
     alert = "Rs 500.00 debited from A/c XX1234 to VPA shop@okaxis. Not you? Call 1800 1234 (toll free)."
-    assert Checker(SETTINGS, model=model).check(alert, "en").verdict == Verdict.NO_RED_FLAGS
+    result = Checker(SETTINGS, model=model).check(alert, "en")
+    assert result.verdict == Verdict.NO_RED_FLAGS
+    assert not any("trained model" in r for r in result.reasons)
 
 
 def test_hindi_message_gets_no_model_signal():
