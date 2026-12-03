@@ -1,5 +1,6 @@
 """Countries, languages and scams outside India."""
 
+import json
 import re
 import sqlite3
 from pathlib import Path
@@ -265,3 +266,21 @@ def test_real_promotional_sms_are_not_flagged():
 def test_amzn_lookalike_but_real_amazon_short_links_are_fine():
     assert any(s.id.startswith("link_lookalike") for s in links.run("https://amzn-offer.top/claim"))
     assert not links.run("https://amzn.to/3abcd")
+
+
+INDIA_ONLY = re.compile(r"\bIndia\b|1930|cybercrime\.gov\.in|Chakshu|SEBI|\bUPI\b|Aadhaar|\bKBC\b|Play Store|Kisan|₹")
+
+
+@pytest.mark.parametrize("country", ["US", "GB", "OTHER"])
+def test_guide_outside_india_has_no_india_only_details(country):
+    data = guide_payload("en", country)
+    shown = [s for s in data["scams"] if s["everywhere"]]
+    parts = [" ".join([s["name"], s["how"], *s["signs"], *s["todo"]]) for s in shown]
+    text = " ".join(parts + data["rules"])
+    assert INDIA_ONLY.findall(text) == []
+
+
+def test_guide_in_india_keeps_the_indian_details():
+    text = json.dumps(guide_payload("en", "IN"), ensure_ascii=False)
+    for word in ("SEBI", "cybercrime.gov.in", "KBC", "1930", "UPI"):
+        assert word in text

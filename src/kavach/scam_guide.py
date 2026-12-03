@@ -19,27 +19,41 @@ class Text:
     en: str
     hi: str
 
-    def get(self, lang: Lang) -> str:
+    def get(self, lang: Lang, country: str = "IN") -> str:
         return self.hi if lang == "hi" else self.en
+
+
+@dataclass(frozen=True)
+class ByCountry:
+    """A line with an India version (SEBI, UPI, cybercrime.gov.in, ...) and one for everywhere else."""
+
+    india: Text
+    other: Text
+
+    def get(self, lang: Lang, country: str = "IN") -> str:
+        return (self.india if country.upper() == "IN" else self.other).get(lang)
+
+
+Line = Text | ByCountry
 
 
 @dataclass(frozen=True)
 class ScamType:
     id: str
-    name: Text
-    how: Text
-    signs: tuple[Text, ...]
-    todo: tuple[Text, ...]
+    name: Line
+    how: Line
+    signs: tuple[Line, ...]
+    todo: tuple[Line, ...]
     rules: tuple[str, ...] = ()  # rule ids in rules.py / links.py that point to this entry
     common: bool = False  # shown on the home page
 
-    def to_dict(self, lang: Lang) -> dict:
+    def to_dict(self, lang: Lang, country: str = "IN") -> dict:
         return {
             "id": self.id,
-            "name": self.name.get(lang),
-            "how": self.how.get(lang),
-            "signs": [s.get(lang) for s in self.signs],
-            "todo": [t.get(lang) for t in self.todo],
+            "name": self.name.get(lang, country),
+            "how": self.how.get(lang, country),
+            "signs": [s.get(lang, country) for s in self.signs],
+            "todo": [t.get(lang, country) for t in self.todo],
             "common": self.common,
             "everywhere": self.id in EVERYWHERE,
         }
@@ -57,22 +71,40 @@ GUIDE: list[ScamType] = [
     ScamType(
         id="investment",
         name=T("Stock tips and trading-app scams", "शेयर टिप्स और ट्रेडिंग ऐप ठगी"),
-        how=T(
-            "You're added to a WhatsApp or Telegram group with 'experts' and fake profit screenshots. They get you "
-            "to install a trading app that shows your money growing. When you try to withdraw, they ask for a 'tax' "
-            "or fee, and the money never comes back. This causes most of the money lost to cyber fraud in India.",
-            "आपको WhatsApp/Telegram ग्रुप में जोड़ा जाता है जहाँ 'एक्सपर्ट' और नकली मुनाफ़े के स्क्रीनशॉट होते हैं। फिर एक ट्रेडिंग "
-            "ऐप डलवाया जाता है जिसमें पैसा बढ़ता दिखता है। पैसा निकालने पर 'टैक्स' या फ़ीस माँगी जाती है और पैसा कभी वापस नहीं "
-            "आता। भारत में साइबर ठगी का सबसे ज़्यादा पैसा इसी में जाता है।",
+        how=ByCountry(
+            T(
+                "You're added to a WhatsApp or Telegram group with 'experts' and fake profit screenshots. They get "
+                "you to install a trading app that shows your money growing. When you try to withdraw, they ask for "
+                "a 'tax' or fee, and the money never comes back. This causes most of the money lost to cyber fraud "
+                "in India.",
+                "आपको WhatsApp/Telegram ग्रुप में जोड़ा जाता है जहाँ 'एक्सपर्ट' और नकली मुनाफ़े के स्क्रीनशॉट होते हैं। फिर एक "
+                "ट्रेडिंग ऐप डलवाया जाता है जिसमें पैसा बढ़ता दिखता है। पैसा निकालने पर 'टैक्स' या फ़ीस माँगी जाती है और पैसा कभी "
+                "वापस नहीं आता। भारत में साइबर ठगी का सबसे ज़्यादा पैसा इसी में जाता है।",
+            ),
+            T(
+                "You're added to a WhatsApp or Telegram group, or contacted by a friendly stranger, with 'experts' and "
+                "fake profit screenshots. They get you to use a trading or crypto app that shows your money growing. "
+                "When you try to withdraw, they ask for a 'tax' or fee, and the money never comes back. It is one of "
+                "the costliest scams worldwide.",
+                "आपको WhatsApp/Telegram ग्रुप में जोड़ा जाता है या कोई दोस्ताना अजनबी संपर्क करता है, साथ में 'एक्सपर्ट' और नकली मुनाफ़े "
+                "के स्क्रीनशॉट। फिर ट्रेडिंग या क्रिप्टो ऐप में पैसा बढ़ता दिखाया जाता है। पैसा निकालने पर 'टैक्स' या फ़ीस माँगी जाती है "
+                "और पैसा कभी वापस नहीं आता।",
+            ),
         ),
         signs=(
             T("Guaranteed or very high returns", "पक्का या बहुत ज़्यादा मुनाफ़ा"),
             T("Group uses the name of a famous broker, bank or celebrity", "ग्रुप किसी बड़े ब्रोकर, बैंक या सेलिब्रिटी के नाम पर"),
-            T("App not on the Play Store, or sent as a link", "ऐप Play Store पर नहीं, या लिंक से भेजा गया"),
+            T("App not in the official app store, or sent as a link", "ऐप आधिकारिक ऐप स्टोर पर नहीं, या लिंक से भेजा गया"),
             T("Fee or tax asked before you can withdraw", "पैसा निकालने से पहले फ़ीस या टैक्स"),
         ),
         todo=(
-            T("Invest only through SEBI-registered brokers and apps from the Play Store", "सिर्फ़ SEBI-रजिस्टर्ड ब्रोकर और Play Store के ऐप से निवेश करें"),
+            ByCountry(
+                T("Invest only through SEBI-registered brokers and apps from the Play Store",
+                  "सिर्फ़ SEBI-रजिस्टर्ड ब्रोकर और Play Store के ऐप से निवेश करें"),
+                T("Invest only through brokers registered with your country's financial regulator, using apps "
+                  "from the official app store",
+                  "सिर्फ़ अपने देश के वित्तीय नियामक में रजिस्टर्ड ब्रोकर और आधिकारिक ऐप स्टोर के ऐप से निवेश करें"),
+            ),
             T("Never pay to 'unlock' a withdrawal", "पैसा निकालने के लिए कभी फ़ीस न दें"),
         ),
         rules=("guaranteed_returns", "join_group", "crypto_trading", "withdrawal_fee"),
@@ -103,18 +135,28 @@ GUIDE: list[ScamType] = [
     ScamType(
         id="apk",
         name=T("Fake app files (.apk) on WhatsApp", "WhatsApp पर नकली ऐप फ़ाइल (.apk)"),
-        how=T(
-            "A file like 'Wedding card.apk', 'Electricity bill.apk', 'PM Kisan KYC.apk' or 'e-challan.apk' is sent "
-            "on WhatsApp. Installing it gives criminals your SMS and OTPs, and they empty your bank account.",
-            "WhatsApp पर 'शादी का कार्ड.apk', 'बिजली बिल.apk', 'PM किसान KYC.apk' या 'चालान.apk' जैसी फ़ाइल भेजी जाती है। इसे "
-            "डालते ही ठगों को आपके SMS और OTP मिल जाते हैं और वे बैंक खाता खाली कर देते हैं।",
+        how=ByCountry(
+            T(
+                "A file like 'Wedding card.apk', 'Electricity bill.apk', 'PM Kisan KYC.apk' or 'e-challan.apk' is "
+                "sent on WhatsApp. Installing it gives criminals your SMS and OTPs, and they empty your bank account.",
+                "WhatsApp पर 'शादी का कार्ड.apk', 'बिजली बिल.apk', 'PM किसान KYC.apk' या 'चालान.apk' जैसी फ़ाइल भेजी जाती है। "
+                "इसे डालते ही ठगों को आपके SMS और OTP मिल जाते हैं और वे बैंक खाता खाली कर देते हैं।",
+            ),
+            T(
+                "A file like 'Invoice.apk', 'Delivery update.apk' or 'Bank security.apk', or a link to 'download our "
+                "app', is sent by message. Installing it gives criminals your texts and verification codes, and they "
+                "empty your bank account.",
+                "मैसेज में 'Invoice.apk', 'Delivery update.apk' या 'Bank security.apk' जैसी फ़ाइल या 'हमारा ऐप डाउनलोड करें' वाला "
+                "लिंक आता है। इसे डालते ही ठगों को आपके SMS और कोड मिल जाते हैं और वे बैंक खाता खाली कर देते हैं।",
+            ),
         ),
         signs=(
             T("File name ends in .apk", "फ़ाइल का नाम .apk पर खत्म होता है"),
             T("Sent by an unknown number, or a hacked friend's account", "अनजान नंबर या किसी दोस्त के हैक हुए अकाउंट से"),
         ),
         todo=(
-            T("Never install .apk files from chats. Use only the Play Store", "चैट से आई .apk कभी न डालें, सिर्फ़ Play Store इस्तेमाल करें"),
+            T("Never install apps or .apk files sent in chats. Use only the official app store",
+              "चैट से आई .apk या ऐप कभी न डालें, सिर्फ़ आधिकारिक ऐप स्टोर इस्तेमाल करें"),
             T("If installed: uninstall, turn off mobile data, call your bank", "डाल दी हो: हटाएँ, मोबाइल डेटा बंद करें, बैंक को कॉल करें"),
         ),
         rules=("apk_download", "link_apk"),
@@ -144,9 +186,9 @@ GUIDE: list[ScamType] = [
         name=T("OTP / PIN requests", "OTP / PIN माँगना"),
         how=T(
             "The caller says an OTP came to you 'by mistake', or that they are from your bank and need it to stop "
-            "a block. With the OTP they take over your bank, UPI or WhatsApp account.",
+            "a block. With the OTP they take over your bank, payment app or WhatsApp account.",
             "कोई कहता है कि OTP 'गलती से' आपके पास आ गया, या बैंक से बोलकर ब्लॉक रोकने के लिए OTP माँगता है। OTP मिलते ही वे "
-            "आपका बैंक, UPI या WhatsApp अकाउंट ले लेते हैं।",
+            "आपका बैंक, पेमेंट ऐप (UPI) या WhatsApp अकाउंट ले लेते हैं।",
         ),
         signs=(T("Anyone asking for an OTP, PIN, CVV or password", "कोई भी OTP, PIN, CVV या पासवर्ड माँगे"),),
         todo=(T("Never share an OTP with anyone, not even 'bank staff'", "OTP किसी को न बताएं, 'बैंक वाले' को भी नहीं"),),
@@ -262,7 +304,12 @@ GUIDE: list[ScamType] = [
         ),
         signs=(T("Video call from an unknown number", "अनजान नंबर से वीडियो कॉल"), T("Threat to make a video 'viral'", "वीडियो 'वायरल' करने की धमकी")),
         todo=(
-            T("Don't pay. Block, keep screenshots and report at cybercrime.gov.in", "पैसे न दें। ब्लॉक करें, स्क्रीनशॉट रखें, cybercrime.gov.in पर शिकायत करें"),
+            ByCountry(
+                T("Don't pay. Block, keep screenshots and report at cybercrime.gov.in",
+                  "पैसे न दें। ब्लॉक करें, स्क्रीनशॉट रखें, cybercrime.gov.in पर शिकायत करें"),
+                T("Don't pay; paying leads to more demands. Block, keep screenshots and report it to the police",
+                  "पैसे न दें, देने पर माँगें बढ़ती हैं। ब्लॉक करें, स्क्रीनशॉट रखें और पुलिस में शिकायत करें"),
+            ),
         ),
         rules=("sextortion",),
     ),
@@ -325,12 +372,23 @@ GUIDE: list[ScamType] = [
     ),
     ScamType(
         id="lottery",
-        name=T("Lottery, prize and KBC scams", "लॉटरी, इनाम और KBC ठगी"),
-        how=T(
-            "You're told you won a lottery, KBC prize, car or gift you never entered for. To claim it you must pay "
-            "tax or a fee first.",
-            "बताया जाता है कि आपने ऐसी लॉटरी, KBC इनाम, कार या गिफ़्ट जीता है जिसमें हिस्सा ही नहीं लिया। लेने के लिए पहले टैक्स या "
-            "फ़ीस भरनी होती है।",
+        name=ByCountry(
+            T("Lottery, prize and KBC scams", "लॉटरी, इनाम और KBC ठगी"),
+            T("Lottery and prize scams", "लॉटरी और इनाम ठगी"),
+        ),
+        how=ByCountry(
+            T(
+                "You're told you won a lottery, KBC prize, car or gift you never entered for. To claim it you must pay "
+                "tax or a fee first.",
+                "बताया जाता है कि आपने ऐसी लॉटरी, KBC इनाम, कार या गिफ़्ट जीता है जिसमें हिस्सा ही नहीं लिया। लेने के लिए पहले टैक्स या "
+                "फ़ीस भरनी होती है।",
+            ),
+            T(
+                "You're told you won a lottery, a phone, a car or a gift card you never entered for. To claim it "
+                "you must pay a tax or fee first, or share your bank details.",
+                "बताया जाता है कि आपने ऐसी लॉटरी, फ़ोन, कार या गिफ़्ट कार्ड जीता है जिसमें हिस्सा ही नहीं लिया। लेने के लिए पहले टैक्स "
+                "या फ़ीस भरनी होती है, या बैंक की जानकारी देनी होती है।",
+            ),
         ),
         signs=(T("Prize you never entered for", "बिना हिस्सा लिए इनाम"),),
         todo=(T("Real prizes never ask you to pay first", "असली इनाम में पहले पैसे नहीं माँगे जाते"),),
@@ -397,6 +455,6 @@ def guide_payload(lang: Lang, country: str = "IN") -> dict:
     """All scam types, and the golden rules that fit the user's country."""
     scope = "IN" if country.upper() == "IN" else "global"
     return {
-        "scams": [entry.to_dict(lang) for entry in GUIDE],
+        "scams": [entry.to_dict(lang, country) for entry in GUIDE],
         "rules": [r.get(lang) for s, r in GOLDEN_RULES if s in (scope, "all")],
     }
