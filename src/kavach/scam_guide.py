@@ -167,7 +167,7 @@ GUIDE: list[ScamType] = [
             T("Link that is not your bank's official website", "बैंक की असली वेबसाइट नहीं, कोई और लिंक"),
         ),
         todo=(T("Update KYC only in your bank's app or branch", "KYC सिर्फ़ बैंक के ऐप या ब्रांच में करें"),),
-        rules=("kyc_expiry", "account_block_threat", "link_lookalike"),
+        rules=("kyc_expiry", "account_block_threat", "link_lookalike", "account_alert_link"),
         common=True,
     ),
     ScamType(
@@ -332,7 +332,7 @@ GUIDE: list[ScamType] = [
         ),
         signs=(T("Prize you never entered for", "बिना हिस्सा लिए इनाम"),),
         todo=(T("Real prizes never ask you to pay first", "असली इनाम में पहले पैसे नहीं माँगे जाते"),),
-        rules=("lottery_prize",),
+        rules=("lottery_prize", "points_expiry"),
     ),
     ScamType(
         id="toll",
@@ -352,7 +352,7 @@ GUIDE: list[ScamType] = [
             T("Check your account only on the official website or app you already use", "अपना खाता सिर्फ़ उसी आधिकारिक वेबसाइट या ऐप पर देखें जो आप पहले से इस्तेमाल करते हैं"),
             T("Entered card details? Call your bank and block the card", "कार्ड की जानकारी डाल दी? बैंक को कॉल करके कार्ड ब्लॉक करवाएँ"),
         ),
-        rules=("toll_unpaid",),
+        rules=("toll_unpaid", "missed_delivery"),
     ),
 ]
 

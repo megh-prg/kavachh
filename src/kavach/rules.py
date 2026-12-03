@@ -7,6 +7,7 @@ Hindi words are matched without \b, since \b doesn't handle Devanagari vowel sig
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass, field
 
 from .models import Signal
@@ -208,7 +209,8 @@ RULES: list[Rule] = [
         weight=3,
         match=[
             r"lottery|lucky draw|jackpot|\bkbc\b|kaun banega|you (have )?won|winner|prize|inaam"
-            r"|इनाम|लॉटरी"
+            r"|(been|are|r|ur) (specially )?(awarded|selected to (receive|win))|claim (your |a )?(cash|award|reward)"
+            r"|\bcash award|इनाम|लॉटरी"
         ],
         reason_en="Says you won a lottery or prize you never entered.",
         reason_hi="ऐसी लॉटरी या इनाम जीतने की बात है जिसमें आपने हिस्सा ही नहीं लिया।",
@@ -506,6 +508,47 @@ RULES: list[Rule] = [
         "this way.",
         reason_hi="गिफ़्ट कार्ड से भुगतान या कार्ड के कोड भेजने को कहा जा रहा है। ऐसा सिर्फ़ ठग करते हैं।",
     ),
+    # Found while testing on the public SMS phishing dataset (train/dev splits only).
+    Rule(
+        id="account_alert_link",
+        category="credentials",
+        weight=4,
+        match=[
+            r"(unusual|suspicious|unauthori[sz]ed|irregular|strange) (activity|sign-?in|log-?in|login|access"
+            r"|transaction)|(account|card|banking) (has been |is )?(locked|limited|restricted|on hold)",
+            r"https?://|www\.|\blink\b|log ?in|sign ?in|verify|confirm|click|tap here",
+        ],
+        reason_en="Warns about 'unusual activity' and sends you to a link to log in. Banks don't ask you to "
+        "log in from a message; open the bank's app yourself instead.",
+        reason_hi="'अजीब गतिविधि' की चेतावनी देकर लिंक से लॉग-इन करवाया जा रहा है। बैंक मैसेज से लॉग-इन नहीं करवाते; "
+        "खुद बैंक का ऐप खोलें।",
+    ),
+    Rule(
+        id="missed_delivery",
+        category="parcel",
+        weight=3,
+        match=[
+            r"(tried|attempted|unable|were not able) to (make a |your |the )?deliver|missed (a |your )?delivery"
+            r"|delivery (attempt )?(has )?failed|could not deliver",
+            r"call|click|link|https?://|www\.|re-?schedule|reply|pay|fee",
+        ],
+        reason_en="A 'missed delivery' message asking you to call, click or pay. Check deliveries only in the "
+        "courier's own app or website.",
+        reason_hi="'डिलीवरी नहीं हो पाई' वाला मैसेज जिसमें कॉल, क्लिक या भुगतान करने को कहा गया है। डिलीवरी सिर्फ़ कूरियर "
+        "के अपने ऐप या वेबसाइट पर देखें।",
+    ),
+    Rule(
+        id="points_expiry",
+        category="refund",
+        weight=3,
+        match=[
+            r"(unredeemed|reward|bonus|loyalty|credit card) points|points? (will )?expir",
+            r"expir|redeem|claim|call|click|link|https?://",
+        ],
+        reason_en="Says your reward points are about to expire and you must claim them now. A common way to "
+        "get you to a fake page.",
+        reason_hi="कहा जा रहा है कि आपके रिवॉर्ड पॉइंट खत्म होने वाले हैं और अभी क्लेम करें। यह नकली पेज पर ले जाने का आम तरीका है।",
+    ),
     Rule(
         id="urgency",
         category="pressure",
@@ -562,5 +605,37 @@ RULES: list[Rule] = [
 ]
 
 
+# ---- undoing disguised words ----
+# Scammers write "0TP", "O.T.P", "o t p", "PA$$WORD" or use Cyrillic look-alike letters to
+# slip past filters. normalize() undoes that; rules run on both the original and this text.
+
+_HOMOGLYPHS = str.maketrans({
+    "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "у": "y", "х": "x", "і": "i", "ѕ": "s", "ј": "j",
+    "А": "A", "В": "B", "Е": "E", "К": "K", "М": "M", "Н": "H", "О": "O", "Р": "P", "С": "C", "Т": "T", "Х": "X",
+})
+_INVISIBLE = re.compile("[​‌‍⁠﻿­]")
+_LEET = str.maketrans({"0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s"})
+# A word made of letters with a few look-alike digits or symbols mixed in: 0TP, bl0cked, PA$$WORD.
+_MIXED_WORD = re.compile(r"(?<![\w$@])(?=[\w$@]*[A-Za-z])(?=[\w$@]*[013457$@])[A-Za-z013457$@]{3,}(?![\w$@])")
+# Single letters split by dots, spaces or dashes: O.T.P, o t p, K-Y-C.
+_SPACED = re.compile(r"(?<![A-Za-z])(?:[A-Za-z][.\s\-_*]{1,2}){2,}[A-Za-z](?![A-Za-z])")
+
+
+def normalize(text: str) -> str:
+    text = unicodedata.normalize("NFKC", text)
+    text = _INVISIBLE.sub("", text).translate(_HOMOGLYPHS)
+
+    def unleet(m: re.Match) -> str:
+        word = m.group(0)
+        # Keep codes such as "A1B2" or "4G"-style tokens that are mostly digits.
+        digits = sum(ch in "013457$@" for ch in word)
+        return word.translate(_LEET) if digits <= len(word) // 2 else word
+
+    text = _MIXED_WORD.sub(unleet, text)
+    return _SPACED.sub(lambda m: re.sub(r"[.\s\-_*]", "", m.group(0)), text)
+
+
 def run(text: str) -> list[Signal]:
-    return [rule.to_signal() for rule in RULES if rule.fires(text)]
+    cleaned = normalize(text)
+    variants = [text] if cleaned == text else [text, cleaned]
+    return [rule.to_signal() for rule in RULES if any(rule.fires(v) for v in variants)]

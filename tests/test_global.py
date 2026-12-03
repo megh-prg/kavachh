@@ -172,3 +172,38 @@ def test_country_is_stored_and_old_databases_get_the_column(tmp_path):
     result = Checker(SETTINGS).check("Your E-ZPass toll is unpaid, pay now", "en", "US")
     assert store.record(result, "web", "toll")
     assert store.stats()["by_country"] == {"US": 1}
+
+
+# ---- disguised words and rules found on the public dataset ----
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Share your 0TP now",
+        "Please send the O.T.P to verify",
+        "tell me the o t p",
+        "Shаre yоur OTP",  # Cyrillic а and о
+        "share​ otp quickly",
+    ],
+)
+def test_disguised_otp_requests_are_caught(text):
+    assert "otp_pin_request" in fired(text)
+
+
+def test_normalize_leaves_normal_text_alone():
+    assert rules.normalize("Meet at 5:30 in room B12, I got 100%") == "Meet at 5:30 in room B12, I got 100%"
+    assert rules.normalize("Your acc0unt is bl0cked") == "Your account is blocked"
+
+
+@pytest.mark.parametrize(
+    ("text", "rule"),
+    [
+        ("Unusual activity on your banking. Log in via http://secure-check.co", "account_alert_link"),
+        ("We tried to deliver your parcel today. Reschedule here: http://track-redeliver.top", "missed_delivery"),
+        ("Your 4,500 reward points expire today. Redeem now at http://points-claim.xyz", "points_expiry"),
+        ("Congratulations! You have been selected to receive a cash award", "lottery_prize"),
+    ],
+)
+def test_rules_added_from_the_public_dataset(text, rule):
+    assert rule in fired(text)
