@@ -17,7 +17,7 @@ through the system step by step. This page is the reference.
           ┌──────────────┬───────┴───────┬──────────────────┐
           ▼              ▼               ▼                  ▼
       rules.py       links.py       netlinks.py        explainer (optional)
-   41 regex rules   offline URL    domain age (RDAP)   Groq or Claude, sees
+   44 regex rules   offline URL    domain age (RDAP)   Groq or Claude, sees
    en/hi/Hinglish   checks         short-link expand   masked text only
           └──────────────┴───────┬───────┴──────────────────┘
                                  ▼
@@ -38,7 +38,8 @@ gets exactly the same rules and link checks as a typed message.
 | File | Purpose |
 |---|---|
 | `models.py` | `Verdict`, `Signal`, `CheckResult` |
-| `rules.py` | 41 regex rules, each with a weight, category and en/hi reasons |
+| `rules.py` | 44 regex rules, each with a weight, category and en/hi reasons; `normalize()` undoes disguised words |
+| `classifier.py` | trained TF-IDF + logistic regression model, scored from `model.json` in plain Python |
 | `links.py` | URL extraction; offline checks: lookalike brand and gov domains, APK, IP, punycode, shorteners, cheap TLDs, http |
 | `netlinks.py` | online checks: domain age via RDAP, expanding short links; cached, short timeouts |
 | `privacy.py` | masks phone, Aadhaar, card, email and UPI IDs before anything goes to an LLM |
@@ -92,6 +93,17 @@ scanning a QR code to receive money) and give `SCAM` on their own.
 | < 3 | `NO_RED_FLAGS` |
 
 Thresholds can be changed in `.env`. There is no "safe" verdict.
+
+Before the rules run, `rules.normalize()` undoes common disguises: look-alike digits and
+symbols inside words (`0TP`, `bl0cked`, `PA$$WORD`), letters split by dots or spaces
+(`O.T.P`, `K Y C`), Cyrillic look-alike letters and invisible characters. Each rule is
+checked against both the original and the cleaned text.
+
+The trained model (`classifier.py`) adds a signal of weight 1 or 2 when its score passes the
+thresholds chosen on the dev split. That's below the SUSPICIOUS threshold on purpose: it
+can push a message that already has a red flag over the line, but it never flags a message
+on its own, because it over-scores modern genuine messages (see
+[EVALUATION.md](EVALUATION.md)).
 
 If an explainer is configured, it gets the masked text and the signals that fired. Its
 verdict is combined with `max()`, so it can raise the risk level but never lower it. If it
@@ -176,6 +188,9 @@ existing clients behave as before.
 | crypto / forex / trading app | 3 |
 | gas connection block | 3 |
 | government scheme with non-.gov.in link | 3 |
+| "unusual activity" + log in via link | 4 |
+| "missed delivery" + call, click or pay | 3 |
+| reward points expiring | 3 |
 | urgency | 2 |
 | call a personal mobile number | 2 |
 | account / card / Aadhaar block threat | 2 |
@@ -282,6 +297,7 @@ Columns added after the first release (`country`) are added to an existing table
 | `TELEGRAM_WEBHOOK_SECRET` | derived | secret header for the webhook |
 | `KAVACH_SCAM_THRESHOLD`, `KAVACH_SUSPICIOUS_THRESHOLD` | 6, 3 | scoring |
 | `KAVACH_RATE_LIMITS` | `1` | `0` turns rate limits off (local load tests only) |
+| `KAVACH_MODEL` | `1` | `0` turns the trained model signal off |
 
 ## Testing
 
@@ -289,8 +305,11 @@ Columns added after the first release (`country`) are added to an existing table
   (with a fake explainer), vision and speech (fake clients), storage (temporary SQLite), the
   API, the webhook and the web pages. No network access needed; `tests/conftest.py` turns
   the online checks and the database off.
-- `scripts/evaluate.py`: recall and false-alarm rate on `tests/data/samples.jsonl`. The
-  current samples are synthetic; real messages still need to be collected.
+- `scripts/evaluate.py`: recall and false-alarm rate on the 47 hand-written examples in
+  `tests/data/samples.jsonl` (Indian, Hindi and international scams). A regression check,
+  not an accuracy number: the rules were written with these in view.
+- `scripts/benchmark.py`: rules, model, LLM and combinations on the public dataset's test
+  split; `scripts/robustness.py`: disguised words. Results in [EVALUATION.md](EVALUATION.md).
 
 ## Deployment
 

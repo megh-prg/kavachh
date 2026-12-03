@@ -72,6 +72,18 @@ Then `netlinks.py` does the online checks:
 - If the link were a `bit.ly` short link, it would read the redirect and check the real
   destination too, without ever opening the scam site itself.
 
+### 5b. The trained model
+
+`classifier.py` scores the text with a small TF-IDF + logistic regression model trained on a
+public SMS phishing dataset (`model.json`, read in plain Python). It's trained on English SMS,
+so for this Hindi message it adds nothing. On an English message it can add 1 or 2 points,
+never enough to flag a message by itself: it learned that "account + link + number" means
+scam, which is often true but also matches genuine bank alerts
+([EVALUATION.md](EVALUATION.md) has the numbers).
+
+Before all of this, `rules.normalize()` undoes disguises like `0TP`, `O.T.P` or Cyrillic
+look-alike letters, and the rules check both versions of the text.
+
 ## 6. Score and verdict
 
 4 + 2 + 2 + 2 + 1 = **11**, which is ≥ 6, so the verdict is **SCAM**. (A critical rule, like

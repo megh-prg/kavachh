@@ -52,13 +52,15 @@ text / share ────────────────┴─► rules + l
 
 1. **Everything becomes text.** Voice goes through Whisper, screenshots through a vision model.
    After that every input takes the same path.
-2. **Rules first.** 41 pattern rules and link checks (lookalike bank domains, fake `.gov` sites, `.apk`
+2. **Rules first.** 44 pattern rules and link checks (lookalike bank domains, fake `.gov` sites, `.apk`
    files, raw IPs, brand-new domains via RDAP, where a short link really goes) score the message. Some,
    like asking for an OTP, mark it as a scam on their own.
-3. **LLM second.** If configured, an LLM (Groq free tier or Claude) gets the message with phone, Aadhaar,
+3. **A small trained model** (TF-IDF + logistic regression, trained on a public SMS phishing dataset)
+   adds a supporting signal. It can push a message with a red flag over the line but never flags one alone.
+4. **LLM last.** If configured, an LLM (Groq free tier or Claude) gets the message with phone, Aadhaar,
    card numbers and emails masked, plus the red flags found, and writes a short explanation. It can make
    the verdict stricter, never more lenient.
-4. **Fails safe.** If the LLM, the vision model or a link lookup is down, the rule-based answer is
+5. **Fails safe.** If the LLM, the vision model or a link lookup is down, the rule-based answer is
    returned.
 
 Walkthrough with a real example: [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md) ·
@@ -80,7 +82,7 @@ French · lookalike PayPal, Apple, Microsoft, Netflix, bank and courier domains
 
 ## Tech stack
 
-Python 3.12 · FastAPI · Pydantic · SQLAlchemy (SQLite / PostgreSQL) · httpx · python-telegram-bot ·
+Python 3.12 · FastAPI · Pydantic · scikit-learn (training only) · SQLAlchemy (SQLite / PostgreSQL) · httpx · python-telegram-bot ·
 Groq (LLM, Whisper speech-to-text, vision) · optional Anthropic Claude · RDAP · vanilla JS PWA with a
 service worker · pytest · locust · ruff · GitHub Actions · Docker · Render
 
@@ -99,16 +101,32 @@ Without `GROQ_API_KEY` everything still works, using rules only (no voice, no sc
 explanation). Set `DATABASE_URL=sqlite:///kavach.db` to try stats and feedback locally. All settings
 are listed in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#configuration).
 
+## Accuracy
+
+Measured on the test split of a public dataset of 5,971 real SMS ([Mishra & Soni 2022](https://data.mendeley.com/datasets/f45bkkt8pr/1)),
+which was never used for tuning. Full method, LLM runs and limits: [docs/EVALUATION.md](docs/EVALUATION.md).
+
+| | Scams caught | False alarms on normal messages | Time |
+|---|---|---|---|
+| Rules + link checks | 46% | 0.3% | 0.4 ms |
+| Rules + trained model | 56% | 0.4% | 0.4 ms |
+| LLM (sample of the test split) | ~98% | ~1.5% | 1.3 s |
+
+The data is older UK English SMS, an out-of-domain test for rules written for modern Indian scams, and
+there's no Hindi in it. The trained model alone scores 94% but over-scores genuine modern messages (a normal
+bank debit alert got 95%), so Kavach only uses it as a supporting signal. Disguised words (`0TP`, `O.T.P`,
+Cyrillic look-alikes) are cleaned up before the rules run: catch rate on disguised scams went from 52–77% to
+90–100%.
+
 ## Tests
 
 ```bash
 pytest
 ruff check .
-python scripts/evaluate.py --verbose
+python scripts/evaluate.py --verbose      # 47 hand-written examples (regression check)
+python scripts/benchmark.py               # rules / model / LLM on the public test split
+python scripts/robustness.py              # disguised words
 ```
-
-`evaluate.py` reports recall and false-alarm rate on `tests/data/samples.jsonl`. The samples are synthetic
-for now; collecting real messages is the next step for an honest accuracy number.
 
 ## Performance
 

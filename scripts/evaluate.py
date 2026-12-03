@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from kavach.checker import Checker  # noqa: E402
+from kavach.classifier import load_model  # noqa: E402
 from kavach.config import load_settings  # noqa: E402
 from kavach.models import Verdict  # noqa: E402
 
@@ -27,7 +28,7 @@ def main() -> None:
     parser.add_argument("--verbose", action="store_true")
     args = parser.parse_args()
 
-    checker = Checker(settings=load_settings(), explainer=None)  # rules only
+    checker = Checker(settings=load_settings(), explainer=None, model=load_model())  # rules + model, no LLM
     rows = [json.loads(line) for line in Path(args.file).read_text(encoding="utf-8").splitlines()
             if line.strip()]
 

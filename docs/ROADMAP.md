@@ -13,6 +13,7 @@ Constraints: free for users, cheap to run, no message storage by default.
 - Telegram bot, FastAPI `/check`
 - Deployed on Render (webhook mode), CI on GitHub Actions
 - v0.2: screenshots, domain age and short links, stats and feedback, Telegram photos and voice notes
+- v0.4: evaluation on a public dataset, trained model, disguised-word clean-up
 - v0.3: five languages (en, hi, es, pt, fr), help for India, US, UK, Canada, Australia and Singapore,
   rules for scams outside India, redesigned page with dark mode
 
@@ -53,8 +54,10 @@ Constraints: free for users, cheap to run, no message storage by default.
 ## Phase 4: production
 
 - [ ] Hosted PostgreSQL (Neon free tier) so stats survive restarts
-- [ ] Labelled dataset of real messages; compare rules, LLM and a small trained classifier
-      (needs ~200+ real messages first: scikit-learn TF-IDF baseline, then IndicBERT / MuRIL)
+- [x] Public dataset evaluation with a locked test split; rules vs trained model vs LLM
+      ([EVALUATION.md](EVALUATION.md))
+- [x] TF-IDF + logistic regression model as a supporting signal; disguised-word clean-up
+- [ ] Hindi / Hinglish test set from public scam reports; then try IndicBERT / MuRIL
 - [ ] Admin dashboard (checks per day, false alarms, top scam types)
 - [x] Load test (locust) and a scaling plan: [SCALING.md](SCALING.md)
 - [ ] Redis for rate limits and caches, so several instances can run behind a load balancer
