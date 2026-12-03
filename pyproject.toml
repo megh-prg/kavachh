@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "kavach"
-version = "0.3.0"
+version = "0.4.0"
 description = "Checks if a message is a scam and explains why, in plain words and five languages."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -30,6 +30,10 @@ dev = [
 ]
 load = [
     "locust>=2.30",
+]
+# Only for scripts/train_model.py; the server reads the exported model.json without these.
+ml = [
+    "scikit-learn>=1.5",
 ]
 
 [project.scripts]

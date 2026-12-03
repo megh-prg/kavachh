@@ -33,6 +33,8 @@ class Settings:
     online_link_checks: bool = False
     # sqlite:///path or postgresql://... ; empty means stats and feedback are off.
     database_url: str | None = None
+    # Use the trained text classifier (model.json) as an extra signal.
+    use_model: bool = False
 
     @property
     def ai_enabled(self) -> bool:
@@ -84,4 +86,5 @@ def load_settings() -> Settings:
         webhook_secret=_env("TELEGRAM_WEBHOOK_SECRET"),
         online_link_checks=os.getenv("KAVACH_ONLINE_LINK_CHECKS", "1").strip().lower() not in ("0", "false", "no"),
         database_url=_env("DATABASE_URL"),
+        use_model=os.getenv("KAVACH_MODEL", "1").strip().lower() not in ("0", "false", "no"),
     )

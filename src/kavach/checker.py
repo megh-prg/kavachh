@@ -6,6 +6,7 @@ import logging
 import re
 
 from . import links, privacy, regions, rules
+from .classifier import TextModel, load_model
 from .config import Settings, load_settings
 from .explainer import Explainer, build_explainer
 from .models import CheckResult, Lang, RiskTopic, Signal, Verdict
@@ -135,16 +136,19 @@ class Checker:
         settings: Settings | None = None,
         explainer: Explainer | None = None,
         inspector: LinkInspector | None = None,
+        model: TextModel | None = None,
     ):
         self.settings = settings or load_settings()
         self.explainer = explainer
         self.inspector = inspector
+        self.model = model
 
     @classmethod
     def from_settings(cls, settings: Settings | None = None) -> Checker:
         settings = settings or load_settings()
         inspector = LinkInspector() if settings.online_link_checks else None
-        return cls(settings=settings, explainer=build_explainer(settings), inspector=inspector)
+        model = load_model() if settings.use_model else None
+        return cls(settings=settings, explainer=build_explainer(settings), inspector=inspector, model=model)
 
     def check(self, text: str, lang: Lang | None = None, country: str | None = None) -> CheckResult:
         lang = lang or detect_language(text)
@@ -154,6 +158,8 @@ class Checker:
         signals = rules.run(text) + links.run(text)
         if self.inspector is not None:
             signals += self.inspector.run(text)
+        if self.model is not None and (ml := self.model.signal(text)) is not None:
+            signals.append(ml)
         signals = list({s.id: s for s in signals}.values())
         signals.sort(key=lambda s: (s.critical, s.weight), reverse=True)
         score, verdict = score_to_verdict(signals, self.settings)
