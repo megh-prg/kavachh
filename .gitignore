@@ -24,3 +24,6 @@ notes/
 
 # local stats database
 *.db
+
+# downloaded datasets (see scripts/prepare_data.py); the processed splits in data/sms are committed
+data/raw/

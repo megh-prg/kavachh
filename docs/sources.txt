@@ -233,3 +233,12 @@ https://www.servicesaustralia.gov.au/help-if-scam-or-identity-theft-has-affected
 Singapore: ScamShield helpline 1799 (24/7, to check if something is a scam)
 https://www.scamshield.gov.sg/check-for-scams/scamshield-helpline/
 https://www.scamshield.gov.sg/about-scamshield/what-is-scamshield/
+
+--- v0.4: EVALUATION DATA (checked 3 Dec 2026) ---
+SMS Phishing Dataset (Mishra & Soni 2022), 5,971 messages, ham/spam/smishing, CC BY 4.0 - used for train/dev/test
+https://data.mendeley.com/datasets/f45bkkt8pr/1
+https://doi.org/10.17632/f45bkkt8pr.1
+UCI SMS Spam Collection (Almeida & Gomez Hidalgo), CC BY 4.0 - checked for overlap, not used separately
+https://archive.ics.uci.edu/dataset/228/sms+spam+collection
+Balanced spam/smishing dataset built from the above with LLMs (not used: would leak into our test split)
+https://data.mendeley.com/datasets/vmg875v4xs/1
