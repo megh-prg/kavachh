@@ -58,3 +58,8 @@ Each message is assigned to `tune` or `test` by a hash of its text, so it never 
 - `python scripts/benchmark.py --set real --split test` gives the numbers for
   [docs/EVALUATION.md](../../docs/EVALUATION.md). Its mistakes are never shown, so the test
   half stays a fair test.
+
+If you change rules or the prompt *because of* a message in the test half, move it to tune
+(set `"split": "tune"` and say why in `"note"`). The first 11 messages, promotional SMS from
+a phone, are tune-only for that reason: they exposed a fee-rule bug ("बिना किसी अतिरिक्त
+शुल्क के" means *no* extra charge) and an over-cautious LLM prompt for ads with short links.

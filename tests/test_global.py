@@ -237,3 +237,31 @@ def test_fake_challans_are_scams(text):
 )
 def test_real_challans_and_chat_are_not_flagged(text):
     assert Checker(SETTINGS).check(text, "en", "IN").verdict == Verdict.NO_RED_FLAGS
+
+
+# ---- promotional SMS from a real phone (data/real, tune half) ----
+
+
+def test_no_extra_charge_is_not_a_fee_request():
+    vi = ("आप Vi VoLTE की बेहतरीन सेवा का आनंद ले चुके हैं। ये सब बिना किसी अतिरिक्त शुल्क के!! "
+          "अधिक जानकारी के लिए क्लिक करें https://bit.ly/Vi_VoLTE")
+    assert "fee_first" not in fired(vi)
+    assert "fee_first" not in fired("HD calling at no extra charge. Turn on VoLTE in settings.")
+    # "Free" doesn't cancel a fee request: this is the classic free-scheme scam.
+    assert "fee_first" in fired("Free laptop yojana! Register now, registration fee only Rs 99")
+
+
+def test_real_promotional_sms_are_not_flagged():
+    import json
+
+    real = Path(__file__).resolve().parents[1] / "data" / "real" / "messages.jsonl"
+    rows = [json.loads(line) for line in real.read_text(encoding="utf-8").splitlines()]
+    promos = [r["text"] for r in rows if r["label"] == "spam" and "my phone" in r["source"]]
+    assert len(promos) >= 11
+    checker = Checker(SETTINGS)
+    assert [t for t in promos if checker.check(t, None, "IN").verdict != Verdict.NO_RED_FLAGS] == []
+
+
+def test_amzn_lookalike_but_real_amazon_short_links_are_fine():
+    assert any(s.id.startswith("link_lookalike") for s in links.run("https://amzn-offer.top/claim"))
+    assert not links.run("https://amzn.to/3abcd")

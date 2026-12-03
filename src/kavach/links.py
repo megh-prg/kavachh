@@ -41,6 +41,7 @@ OFFICIAL_DOMAINS: dict[str, tuple[str, list[str]]] = {
         "amazon.es", "amazon.it", "amazon.com.br", "amazon.com.mx", "amazon.sg", "amazon.ae", "amazon.co.jp",
         "amazonaws.com",
     ]),
+    "amzn": ("Amazon", ["amzn.to", "amzn.in", "amzn.eu", "amzn.asia", "amazon.com", "amazon.in"]),
     "paypal": ("PayPal", ["paypal.com", "paypal.me"]),
     "apple": ("Apple", ["apple.com", "icloud.com"]),
     "icloud": ("Apple iCloud", ["icloud.com", "apple.com"]),

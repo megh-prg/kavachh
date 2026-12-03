@@ -229,6 +229,12 @@ RULES: list[Rule] = [
             r"processing fee|registration fee|security deposit|advance (payment|fee)|token amount"
             r"|clearance fee|release fee|delivery charge|gst (charge|fee)|शुल्क"
         ],
+        # "बिना किसी अतिरिक्त शुल्क के" / "at no extra charge" says there is NO fee (seen in a Vi promo).
+        # Not "free": "free laptop, registration fee Rs 99" is the classic scam.
+        unless=[
+            r"बिना\s*(?:किसी\s*)?(?:अतिरिक्\S*\s*)?शुल्क|(no|without any) (extra|additional|hidden) (charges?|fees?|cost)"
+            r"|at no (extra|additional) (charge|cost)"
+        ],
         reason_en="Asks you to pay a fee first to get money, a job or a prize. Real ones never "
         "ask for this.",
         reason_hi="पैसा, नौकरी या इनाम पाने के लिए पहले फ़ीस माँगी जा रही है।",
