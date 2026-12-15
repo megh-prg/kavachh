@@ -11,6 +11,12 @@ gives the right helplines for the US, UK, Canada, Australia and Singapore too.
 
 > Hosted on a free tier, so the first request after a quiet period can take up to a minute.
 
+| Check a message | The answer, with why and what to do |
+| --- | --- |
+| ![Home: paste, speak or share a screenshot](docs/screenshots/home.png) | ![A fake SBI KYC message marked as a scam](docs/screenshots/verdict-en.png) |
+| **Same check in Hindi** | **Scam guide** |
+| ![The same verdict in Hindi](docs/screenshots/verdict-hi.png) | ![Common scams and golden rules](docs/screenshots/guide.png) |
+
 ## Why
 
 Indians lose thousands of crores a year to cyber fraud: fake KYC and electricity-bill messages, "digital
